@@ -1,0 +1,285 @@
+{
+  "_about": "Single source of truth for LifeCycle brand tokens (see docs/branding.md). Every value is tagged 'extracted' (read from g70.world on 2026-11-28 by scripts/brand/extract-brand.mjs, see docs/brand/extracted.json) or 'chosen' (decided here). Colorsets and Theme.swift are generated/derived from this file; no hex literals elsewhere in Swift.",
+  "source": {
+    "url": "https://g70.world",
+    "extractedAt": "2026-11-28",
+    "notes": [
+      "The site defines CSS custom properties on :root (a slate/blue/gold theme: --background #415465, --card #384858, --primary #cfc0ad, --secondary #547ea4, --accent #95c1e7, --brand #7a9cc0). The rendered home page mostly uses black, white, #111111 text and --brand #7a9cc0.",
+      "The logo (g70_tse_prime_logo.png) is white 'G70 / TSE PRIME' type in a white frame on a #7a9cc0-looking field. Its field color was matched by eye to --brand, not sampled.",
+      "The full-page screenshot renders mostly blank below the hero because the sections lazy-load; the colors are confirmed by the hero, the blue band, the footer and the logo."
+    ]
+  },
+  "colors": {
+    "BrandMark": {
+      "use": "Logo field / brand band. Decorative fill only: never text, never the only boundary of a control (2.9:1 on white).",
+      "any": {
+        "hex": "#7A9CC0",
+        "origin": "extracted",
+        "from": "--brand; logo field; 24 text uses"
+      },
+      "dark": {
+        "hex": "#7A9CC0",
+        "origin": "extracted",
+        "from": "--brand"
+      }
+    },
+    "BrandPrimary": {
+      "use": "Primary button fill, header bands.",
+      "any": {
+        "hex": "#476D91",
+        "origin": "chosen",
+        "from": "darkened from extracted --secondary #547EA4 ('Request a Meeting' button) so white text passes 4.5:1"
+      },
+      "dark": {
+        "hex": "#95C1E7",
+        "origin": "extracted",
+        "from": "--accent / --ring"
+      }
+    },
+    "OnBrand": {
+      "use": "Text and icons on BrandPrimary.",
+      "any": {
+        "hex": "#FFFFFF",
+        "origin": "extracted",
+        "from": "--secondary-foreground"
+      },
+      "dark": {
+        "hex": "#1E2A36",
+        "origin": "chosen",
+        "from": "darkened from extracted --accent-foreground #415465 (4.1:1 on #95C1E7) so it passes 4.5:1"
+      }
+    },
+    "AccentColor": {
+      "use": "App-wide tint: links, toggles, selected tab, bordered buttons.",
+      "any": {
+        "hex": "#476D91",
+        "origin": "chosen",
+        "from": "same as BrandPrimary light"
+      },
+      "dark": {
+        "hex": "#95C1E7",
+        "origin": "extracted",
+        "from": "--accent"
+      }
+    },
+    "BrandSecondary": {
+      "use": "Gold highlight (the 'Golden Bridge'). Decorative hairlines and small marks only; never text or a control boundary on light backgrounds (1.8:1 on white).",
+      "any": {
+        "hex": "#CFC0AD",
+        "origin": "extracted",
+        "from": "--primary / --gradient-gold"
+      },
+      "dark": {
+        "hex": "#CFC0AD",
+        "origin": "extracted",
+        "from": "--primary"
+      }
+    },
+    "Surface": {
+      "use": "Branded screen background (login header, launch screen). Form/List keep system grouped backgrounds.",
+      "any": {
+        "hex": "#FFFFFF",
+        "origin": "extracted",
+        "from": "--paper"
+      },
+      "dark": {
+        "hex": "#1E2832",
+        "origin": "chosen",
+        "from": "darkened from extracted --background #415465 (accent text only reached 4.1:1 on it)"
+      }
+    },
+    "SurfaceElevated": {
+      "use": "Card background.",
+      "any": {
+        "hex": "#F2F5F8",
+        "origin": "chosen",
+        "from": "light tint of the brand blue; the site's cards are photo/black-overlay and do not translate"
+      },
+      "dark": {
+        "hex": "#26313C",
+        "origin": "chosen",
+        "from": "darkened from extracted --card #384858 (status danger/success failed 4.5:1 on it)"
+      }
+    },
+    "LaunchBackground": {
+      "use": "Launch screen and app-icon field, behind the logo.",
+      "any": {
+        "hex": "#7A9CC0",
+        "origin": "extracted",
+        "from": "--brand (matches the logo field)"
+      },
+      "dark": {
+        "hex": "#7A9CC0",
+        "origin": "extracted",
+        "from": "--brand"
+      }
+    },
+    "StatusSuccess": {
+      "use": "Received / accepted / face found. Always with icon + text. Independent of brand.",
+      "any": {
+        "hex": "#1E7B3C",
+        "origin": "chosen"
+      },
+      "dark": {
+        "hex": "#4CC274",
+        "origin": "chosen"
+      }
+    },
+    "StatusWarning": {
+      "use": "In transit / load errors / MOCK badge / face not found.",
+      "any": {
+        "hex": "#A85400",
+        "origin": "chosen"
+      },
+      "dark": {
+        "hex": "#F0A040",
+        "origin": "chosen"
+      }
+    },
+    "StatusDanger": {
+      "use": "Rejected / errors.",
+      "any": {
+        "hex": "#C62828",
+        "origin": "chosen",
+        "from": "site --destructive is oklch(60% .22 27) ≈ #E7000B-ish; darkened for 4.5:1 on white"
+      },
+      "dark": {
+        "hex": "#FF6B6B",
+        "origin": "chosen"
+      }
+    },
+    "StatusNeutral": {
+      "use": "Ordered / inactive.",
+      "any": {
+        "hex": "#5F6B76",
+        "origin": "chosen"
+      },
+      "dark": {
+        "hex": "#A3AFBA",
+        "origin": "chosen"
+      }
+    }
+  },
+  "systemBackgrounds": {
+    "_about": "iOS system colors the app's text actually sits on (Form/List). Used only for contrast checks; not generated as colorsets.",
+    "systemBackground": {
+      "any": "#FFFFFF",
+      "dark": "#000000"
+    },
+    "systemGroupedBackground": {
+      "any": "#F2F2F7",
+      "dark": "#000000"
+    },
+    "secondarySystemGroupedBackground": {
+      "any": "#FFFFFF",
+      "dark": "#1C1C1E"
+    }
+  },
+  "contrastPairs": [
+    {
+      "fg": "OnBrand",
+      "bg": "BrandPrimary",
+      "kind": "text"
+    },
+    {
+      "fg": "AccentColor",
+      "bg": "Surface",
+      "kind": "text"
+    },
+    {
+      "fg": "AccentColor",
+      "bg": "secondarySystemGroupedBackground",
+      "kind": "text"
+    },
+    {
+      "fg": "AccentColor",
+      "bg": "systemGroupedBackground",
+      "kind": "ui"
+    },
+    {
+      "fg": "AccentColor",
+      "bg": "SurfaceElevated",
+      "kind": "text"
+    },
+    {
+      "fg": "BrandMark",
+      "bg": "Surface",
+      "kind": "decorative"
+    },
+    {
+      "fg": "BrandSecondary",
+      "bg": "Surface",
+      "kind": "decorative"
+    },
+    {
+      "fg": "StatusSuccess",
+      "bg": "secondarySystemGroupedBackground",
+      "kind": "text"
+    },
+    {
+      "fg": "StatusWarning",
+      "bg": "secondarySystemGroupedBackground",
+      "kind": "text"
+    },
+    {
+      "fg": "StatusDanger",
+      "bg": "secondarySystemGroupedBackground",
+      "kind": "text"
+    },
+    {
+      "fg": "StatusNeutral",
+      "bg": "secondarySystemGroupedBackground",
+      "kind": "text"
+    },
+    {
+      "fg": "StatusSuccess",
+      "bg": "SurfaceElevated",
+      "kind": "text"
+    },
+    {
+      "fg": "StatusDanger",
+      "bg": "SurfaceElevated",
+      "kind": "text"
+    },
+    {
+      "fg": "StatusWarning",
+      "bg": "systemGroupedBackground",
+      "kind": "text"
+    }
+  ],
+  "typography": {
+    "brand": {
+      "family": "Jost",
+      "origin": "extracted",
+      "from": "every text node on g70.world; loaded from fonts.googleapis.com (Jost wght 300;400;500;700)",
+      "license": "SIL Open Font License 1.1 (Google Fonts) — free to bundle in an app",
+      "use": "Headings and the login lockup only, via Font.custom(_:size:relativeTo:) so Dynamic Type still scales it."
+    },
+    "body": {
+      "family": "SF Pro (system)",
+      "origin": "chosen",
+      "use": "Body, forms, lists."
+    },
+    "data": {
+      "family": "SF Mono (system)",
+      "origin": "chosen",
+      "use": "Tag UIDs, vial ids, timestamps."
+    }
+  },
+  "radius": {
+    "card": {
+      "pt": 12,
+      "origin": "extracted",
+      "from": "most common radius (11 elements, the product cards)"
+    },
+    "control": {
+      "pt": 4,
+      "origin": "extracted",
+      "from": "--radius .25rem; the site's LOGIN buttons are square"
+    }
+  },
+  "spacing": {
+    "grid": 4,
+    "origin": "chosen"
+  }
+}

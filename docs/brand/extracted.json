@@ -1,0 +1,388 @@
+{
+  "backgrounds": [
+    [
+      "rgb(0, 0, 0)",
+      13
+    ],
+    [
+      "rgb(255, 255, 255)",
+      9
+    ],
+    [
+      "oklab(0 0 0 / 0.2)",
+      4
+    ],
+    [
+      "rgb(122, 156, 192)",
+      3
+    ],
+    [
+      "oklab(0 0 0 / 0.85)",
+      2
+    ],
+    [
+      "oklab(0 0 0 / 0.3)",
+      1
+    ],
+    [
+      "oklab(0.999994 0.0000455678 0.0000200868 / 0.85)",
+      1
+    ],
+    [
+      "rgb(84, 126, 164)",
+      1
+    ],
+    [
+      "rgb(27, 27, 27)",
+      1
+    ],
+    [
+      "rgba(255, 255, 255, 0.04)",
+      1
+    ]
+  ],
+  "textColors": [
+    [
+      "rgb(17, 17, 17)",
+      46
+    ],
+    [
+      "rgb(255, 255, 255)",
+      40
+    ],
+    [
+      "rgb(122, 156, 192)",
+      24
+    ],
+    [
+      "rgb(197, 193, 185)",
+      1
+    ]
+  ],
+  "fonts": [
+    [
+      "Jost, sans-serif | 400 | 14px | 20px",
+      22
+    ],
+    [
+      "Jost, sans-serif | 400 | 24px | 32px",
+      19
+    ],
+    [
+      "Jost, sans-serif | 400 | 18px | 28px",
+      12
+    ],
+    [
+      "Jost, sans-serif | 400 | 14px | 19.25px",
+      10
+    ],
+    [
+      "Jost, sans-serif | 700 | 16px | 24px",
+      9
+    ],
+    [
+      "Jost, sans-serif | 400 | 20px | 28px",
+      8
+    ],
+    [
+      "Jost, sans-serif | 400 | 48px | 48px",
+      8
+    ],
+    [
+      "Jost, sans-serif | 400 | 12px | 16px",
+      8
+    ],
+    [
+      "Jost, sans-serif | 400 | 16px | 24px",
+      7
+    ],
+    [
+      "Jost, sans-serif | 400 | 30px | 36px",
+      6
+    ],
+    [
+      "Jost, sans-serif | 400 | 12px | 15px",
+      1
+    ],
+    [
+      "system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, sans-serif | 400 | 12px | 12px",
+      1
+    ]
+  ],
+  "radii": [
+    [
+      "12px",
+      11
+    ],
+    [
+      "4px",
+      7
+    ],
+    [
+      "3.35544e+07px",
+      2
+    ],
+    [
+      "8px",
+      2
+    ],
+    [
+      "2px",
+      1
+    ],
+    [
+      "6px",
+      1
+    ],
+    [
+      "6px 0px 0px 6px",
+      1
+    ],
+    [
+      "0px 6px 6px 0px",
+      1
+    ]
+  ],
+  "controls": [
+    {
+      "text": "G70 GLOBAL COALITIONThis Site is a Login",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "Home",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(122, 156, 192)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "9 Foundational Sectors",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(17, 17, 17)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "G70 Coalition Member Area",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(17, 17, 17)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "G70 CognetOpen G70 Cognet in a new tab.w",
+      "bg": "oklab(0 0 0 / 0.85)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "12px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "G70 HelixOpen G70 Helix in a new tab.www",
+      "bg": "oklab(0 0 0 / 0.85)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "12px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "LOGIN",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "Request a Meeting",
+      "bg": "rgb(84, 126, 164)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "3.35544e+07px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "Home",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "9 Foundational Sectors",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "G70 Coalition Member Area",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "info@g70.world",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "radius": "0px",
+      "font": "Jost, sans-serif",
+      "weight": "400"
+    },
+    {
+      "text": "Edit with",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(197, 193, 185)",
+      "radius": "6px 0px 0px 6px",
+      "font": "system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, sans-serif",
+      "weight": "400"
+    }
+  ],
+  "cssVars": {
+    "--radius": ".25rem",
+    "--background": "#415465",
+    "--foreground": "#fff",
+    "--card": "#384858",
+    "--card-foreground": "#fff",
+    "--popover": "#384858",
+    "--popover-foreground": "#fff",
+    "--primary": "#cfc0ad",
+    "--primary-foreground": "#2d261f",
+    "--secondary": "#547ea4",
+    "--secondary-foreground": "#fff",
+    "--muted": "#384858",
+    "--muted-foreground": "#dbe7f2",
+    "--accent": "#95c1e7",
+    "--accent-foreground": "#415465",
+    "--destructive": "oklch(60% .22 27)",
+    "--destructive-foreground": "oklch(98% 0 0)",
+    "--border": "#95c1e740",
+    "--input": "#95c1e766",
+    "--ring": "#95c1e7",
+    "--ink": "#000",
+    "--ink-foreground": "#fff",
+    "--paper": "#fff",
+    "--paper-foreground": "#111",
+    "--brand": "#7a9cc0",
+    "--gradient-gold": "linear-gradient(120deg, #cfc0ad, #cfc0ad)",
+    "--gradient-hero": "linear-gradient(180deg, #41546573, #415465f2)"
+  },
+  "headings": [
+    {
+      "tag": "h1",
+      "font": "Jost, sans-serif",
+      "size": "48px",
+      "weight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "h2",
+      "font": "Jost, sans-serif",
+      "size": "24px",
+      "weight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "h3",
+      "font": "Jost, sans-serif",
+      "size": "16px",
+      "weight": "700",
+      "color": "rgb(17, 17, 17)"
+    },
+    {
+      "tag": "p",
+      "font": "Jost, sans-serif",
+      "size": "12px",
+      "weight": "400",
+      "color": "rgb(255, 255, 255)"
+    }
+  ],
+  "logo": "https://g70.world/__l5e/assets-v1/4f951fb6-187a-47f5-a918-83aa8c118ec8/g70_tse_prime_logo.png",
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;700&display=swap",
+    "https://fonts.googleapis.com/"
+  ]
+}
