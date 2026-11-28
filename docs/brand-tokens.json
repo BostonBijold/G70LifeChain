@@ -1,5 +1,5 @@
 {
-  "_about": "Single source of truth for LifeCycle brand tokens (see docs/branding.md). Every value is tagged 'extracted' (read from g70.world on 2026-11-28 by scripts/brand/extract-brand.mjs, see docs/brand/extracted.json) or 'chosen' (decided here). Colorsets and Theme.swift are generated/derived from this file; no hex literals elsewhere in Swift.",
+  "_about": "Single source of truth for LifeChain brand tokens (see docs/branding.md). Every value is tagged 'extracted' (read from g70.world on 2026-11-28 by scripts/brand/extract-brand.mjs, see docs/brand/extracted.json) or 'chosen' (decided here). Colorsets and Theme.swift are generated/derived from this file; no hex literals elsewhere in Swift.",
   "source": {
     "url": "https://g70.world",
     "extractedAt": "2026-11-28",

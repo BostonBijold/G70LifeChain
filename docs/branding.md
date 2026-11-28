@@ -1,8 +1,8 @@
 > **Keep this file updated after any code change in this area — do not let it drift from actual implementation.**
 
-# LifeCycle — G70 Branding Guide (for Claude Code)
+# LifeChain — G70 Branding Guide (for Claude Code)
 
-**Status (branch `branding-1`): Steps 0, 2, 4, 5, 6, 7 BUILT. Step 3 partial (logo image set + launch screen; app icon still empty, waiting for a vector logo). Step 8 partial (login light/dark only).** Defaults in use: system font (Jost not bundled), "by G70" lockup, no tagline, darkened slate dark mode. Goal: make the `LifeCycle` iOS app (`~/repos/G70LifeCycle`, native SwiftUI) look like it belongs to **g70.world**.
+**Status (branch `branding-1`): Steps 0, 2, 4, 5, 6, 7 BUILT. Step 3 BUILT (G70 LifeChain logo, redrawn in Jost from the G70 TSE Prime mark: image set, launch screen and 1024 app icon; sources in `docs/brand/g70-lifechain-logo.*`). Step 8 partial (login light/dark only).** Defaults in use: system font (Jost not bundled), "by G70" lockup, no tagline, darkened slate dark mode. Goal: make the `LifeChain` iOS app (`~/repos/G70LifeChain`, native SwiftUI) look like it belongs to **g70.world**.
 
 ## Step 0 results (2026-11-28)
 
@@ -18,10 +18,10 @@
 ## As built
 
 - Colors: `scripts/brand/make-colorsets.py` writes `Assets.xcassets/AccentColor.colorset` plus `Assets.xcassets/Brand/*.colorset` from `docs/brand-tokens.json`. `project.yml` sets `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor`.
-- `LifeCycle/Shared/Theme.swift`: Space, Radius (card 12, control 4), Palette (every colorset), Typeface (system font; `data` is monospaced).
-- `LifeCycle/Shared/BrandStyles.swift`: `.brandPrimary` / `.brandSecondary` button styles, `.brandCard(tint:)` (SurfaceElevated, hairline, 4 pt status edge; fill and edge are clipped together by the card shape so the edge follows the rounded corners), `StatusPill`, `BrandHeader` (logo, "LifeCycle", "by G70", gold rule).
+- `LifeChain/Shared/Theme.swift`: Space, Radius (card 12, control 4), Palette (every colorset), Typeface (system font; `data` is monospaced).
+- `LifeChain/Shared/BrandStyles.swift`: `.brandPrimary` / `.brandSecondary` button styles, `.brandCard(tint:)` (SurfaceElevated, hairline, 4 pt status edge; fill and edge are clipped together by the card shape so the edge follows the rounded corners), `StatusPill`, `BrandHeader` (logo, "LifeChain", "by G70", gold rule).
 - Logo: `Assets.xcassets/Brand/G70Logo.imageset`, the unaltered site PNG as @3x. The launch screen uses `LaunchBackground` (`#7A9CC0`, same as the logo field) plus `G70Logo`.
-- `LifeCycleApp.init` configures the nav and tab bar appearance (semibold Dynamic-Type titles, accent selected tab); `.tint(AccentColor)` at the root.
+- `LifeChainApp.init` configures the nav and tab bar appearance (semibold Dynamic-Type titles, accent selected tab); `.tint(AccentColor)` at the root.
 - `ScanButton` → `.brandPrimary`; `ScanResultCard` → `.brandCard` with StatusSuccess/StatusDanger. In a Form/List the card clears the row background and uses 4 pt row insets, so the section's larger corner clip does not cut its corners.
 - `LoginView`: `BrandHeader` row, full-width brand Sign in button, error as icon + `StatusDanger`, inline title "Sign in".
 - Shipments section headers use `StatusPill` (`StatusDot.color` / `StatusDot.icon`). All former `.green/.orange/.red/.gray` now use status tokens, including `MockBadge` (StatusWarning) and the camera face indicators. Error texts gained icons.
@@ -67,7 +67,7 @@ Do not hand-copy colors from a screenshot by eye.
 
 ## Token system (SwiftUI)
 
-### Asset catalog color sets (`LifeCycle/Assets.xcassets/Brand/`)
+### Asset catalog color sets (`LifeChain/Assets.xcassets/Brand/`)
 Named colors with **Any/Dark** appearances, filled from `brand-tokens.json`:
 
 | Name | Use |
@@ -84,7 +84,7 @@ Named colors with **Any/Dark** appearances, filled from `brand-tokens.json`:
 
 Generate the `.colorset/Contents.json` files from `brand-tokens.json` with a small script (`scripts/brand/make-colorsets.py`) so a palette change is one edit and one run, then `xcodegen generate`.
 
-### `LifeCycle/Shared/Theme.swift` (new)
+### `LifeChain/Shared/Theme.swift` (new)
 ```swift
 import SwiftUI
 
@@ -118,7 +118,7 @@ enum Theme {
 ```
 If a custom font is adopted: add the font files, list them under `UIAppFonts` in `project.yml` (`info.properties`), run `xcodegen generate`, and verify with `UIFont.familyNames` in a debug build. Keep SF for any text the brand font cannot render (numbers, diacritics).
 
-### Reusable styles (`LifeCycle/Shared/BrandStyles.swift`, new)
+### Reusable styles (`LifeChain/Shared/BrandStyles.swift`, new)
 - `BrandPrimaryButtonStyle`: full-width, 50 pt min height (matches the current `ScanButton`), `Theme.Palette.primary` fill, `OnBrand` text, pressed/disabled states, `Theme.Radius.control`.
 - `BrandSecondaryButtonStyle`: outlined.
 - `BrandCard` view modifier: `SurfaceElevated` background, `Theme.Radius.card`, 1 pt hairline border or a subtle shadow (choose one, match the site's cards).
@@ -128,8 +128,8 @@ If a custom font is adopted: add the font files, list them under `UIAppFonts` in
 
 | File | Today | Change |
 |---|---|---|
-| `LifeCycleApp.swift` (`RootView`) | stock `TabView` | Apply `.tint(Color("AccentColor"))` at the root. Configure `UITabBarAppearance` and `UINavigationBarAppearance` once in `LifeCycleApp.init` (background, selected/unselected item colors, title font). Keep SF Symbols tab icons |
-| `Features/Auth/LoginView.swift` | plain `Form` titled "LifeCycle" | Add a branded header above the form: logo, product name "LifeCycle", and a small "G70" lockup. Keep the `Form` and fields. Sign-in button uses `BrandPrimaryButtonStyle`. Keep the mock-server footer and `nurse@demo.test` helper text |
+| `LifeChainApp.swift` (`RootView`) | stock `TabView` | Apply `.tint(Color("AccentColor"))` at the root. Configure `UITabBarAppearance` and `UINavigationBarAppearance` once in `LifeChainApp.init` (background, selected/unselected item colors, title font). Keep SF Symbols tab icons |
+| `Features/Auth/LoginView.swift` | plain `Form` titled "LifeChain" | Add a branded header above the form: logo, product name "LifeChain", and a small "G70" lockup. Keep the `Form` and fields. Sign-in button uses `BrandPrimaryButtonStyle`. Keep the mock-server footer and `nurse@demo.test` helper text |
 | `Shared/ScanResultCard.swift` | `.green` / `.red`, 12 pt radius | Use `StatusSuccess` / `StatusDanger` and `Theme.Radius.card`. Keep the icon + title + detail layout. `ScanButton` uses `BrandPrimaryButtonStyle` with the existing `wave.3.right` icon and progress state |
 | `Features/Shipments/ShipmentsView.swift` (~line 132) | `.gray` ordered, `.orange` inTransit, `.green` received | Map to `StatusNeutral` / `StatusWarning` / `StatusSuccess`, rendered as `StatusPill` |
 | `Features/Activity/ActivityView.swift` | `.red` rejected, `.accentColor` otherwise | `StatusDanger` / `AccentColor` |
@@ -144,7 +144,7 @@ If a custom font is adopted: add the font files, list them under `UIAppFonts` in
 - Use the **official logo from g70.world** (the "G70 TSE Prime" mark), not a redraw. Ask for the vector (SVG/PDF) and a one-color/white version for use on dark or brand-colored backgrounds. Add as an asset-catalog image set (prefer vector, "Preserve Vector Data").
 - **App icon:** 1024x1024 PNG, **no transparency, no rounded corners** (iOS applies the mask), mark centered inside the safe area on a solid brand background. Provide a dark and tinted variant if the project's Xcode version supports them. Generate from the supplied logo; do not upscale a small PNG. (The site PNG is 768×696 — too small.)
 - **Logo rules:** keep clear space of at least the height of the logo's main letter on all sides, minimum on-screen height of 24 pt, no recoloring, stretching, rotating or effects, and only use the supplied one-color variant on dark backgrounds.
-- **Name:** the display name stays `LifeCycle` (`CFBundleDisplayName`). On login show "LifeCycle" with a small "by G70" lockup. **Open question** on the exact master-brand wording ("G70", "G70 World", or "G70 TSE Prime").
+- **Name:** the display name stays `LifeChain` (`CFBundleDisplayName`). On login show "LifeChain" with a small "by G70" lockup. **Open question** on the exact master-brand wording ("G70", "G70 World", or "G70 TSE Prime").
 - The site's **trademark claims** (footer) mean the logo should be used only as supplied and only with the coalition's permission. Confirm this for the TestFlight build.
 
 ## Imagery and motion
@@ -157,7 +157,7 @@ If a custom font is adopted: add the font files, list them under `UIAppFonts` in
 - Every text/background pair passes WCAG AA, in **both** appearances (Step 0 records the ratios).
 - All text uses Dynamic Type styles. Test at the largest accessibility size on the login and scan-result screens.
 - Status always has an icon and words, not just color. Test with Increase Contrast and a color-blindness filter.
-- Keep every existing `accessibilityIdentifier` and label: `LifeCycleUITests` drives the Administer and Shipments flows through them.
+- Keep every existing `accessibilityIdentifier` and label: `LifeChainUITests` drives the Administer and Shipments flows through them.
 
 ## Implementation order (one small commit each; do not restyle everything at once)
 
@@ -167,10 +167,10 @@ If a custom font is adopted: add the font files, list them under `UIAppFonts` in
 4. ~~`BrandStyles.swift`; adopt in `ScanButton` and `ScanResultCard`.~~ Done.
 5. ~~`LoginView` header.~~ Done.
 6. ~~Tab bar and navigation bar appearance.~~ Done.
-7. ~~Done.~~ Replace remaining hard-coded `.green/.orange/.red/.gray` with status tokens (`grep -rn "\.green\|\.orange\|\.red\|\.gray" LifeCycle` should show only the camera and `MockBadge` exceptions). Also covers the error/warning labels in `LoginView`, `NewPatientView`, `PatientAdministerView`, `AdministrationView`, `InventoryView` and `ShipmentsView:27`.
+7. ~~Done.~~ Replace remaining hard-coded `.green/.orange/.red/.gray` with status tokens (`grep -rn "\.green\|\.orange\|\.red\|\.gray" LifeChain` should show only the camera and `MockBadge` exceptions). Also covers the error/warning labels in `LoginView`, `NewPatientView`, `PatientAdministerView`, `AdministrationView`, `InventoryView` and `ShipmentsView:27`.
 8. Screenshots of each tab and the scan states in light, dark and largest text size, saved to `docs/brand/screens/`.
 
-After each step: `xcodegen generate` (if files were added), build, run `LifeCycleTests` and `LifeCycleUITests` (command in `README.md`). Do not change API, models, NFC or camera code in this work.
+After each step: `xcodegen generate` (if files were added), build, run `LifeChainTests` and `LifeChainUITests` (command in `README.md`). Do not change API, models, NFC or camera code in this work.
 
 ## Acceptance checklist
 
@@ -196,4 +196,4 @@ Rebranding the G70 **map web app** (`~/repos/g70`, currently a dark neon "tactic
 
 ## Depends on
 
-`README.md`, `lifecycle-poc.md` (app structure and tests), `project.yml` (launch screen, fonts), `docs/brand-tokens.json`.
+`README.md`, `lifechain-poc.md` (app structure and tests), `project.yml` (launch screen, fonts), `docs/brand-tokens.json`.

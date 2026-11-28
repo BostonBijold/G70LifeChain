@@ -1,23 +1,23 @@
-# LifeCycle data model, and how the G70 map can use it
+# LifeChain data model, and how the G70 map can use it
 
-**For:** the G70 web app (`~/repos/g70`): updating its display to show LifeCycle activity on the map.
-**Covers:** every LifeCycle service, the MongoDB collections behind them, what the public map feed exposes today, and how app actions show up on the map.
-**Source of truth:** the G70 implementation (`api/_lib/lifecycle/*`, as merged in PR #29) and the iPhone app (`G70LifeCycle`). The API contract is in `G70LifeCycle/lifecycle-poc.md`; the API build spec is in `docs/g70-api-handoff.md`.
+**For:** the G70 web app (`~/repos/g70`): updating its display to show LifeChain activity on the map.
+**Covers:** every LifeChain service, the MongoDB collections behind them, what the public map feed exposes today, and how app actions show up on the map.
+**Source of truth:** the G70 implementation (`api/_lib/lifechain/*`, as merged in PR #29) and the iPhone app (`G70LifeChain`). The API contract is in `G70LifeChain/lifechain-poc.md`; the API build spec is in `docs/g70-api-handoff.md`.
 
 ---
 
 ## 1. The big picture
 
 ```
- iPhone app (LifeCycle)                       G70 (Vercel)                         MongoDB Atlas (cluster g70)
+ iPhone app (LifeChain)                       G70 (Vercel)                         MongoDB Atlas (cluster g70)
 ┌──────────────────────────┐   HTTPS + token  ┌───────────────────────────┐        ┌─────────────────────────────────┐
-│ Shipments: ship, receive │ ───────────────► │ /api/lifecycle/*          │ ─────► │ lifecycle      (map-facing)     │
+│ Shipments: ship, receive │ ───────────────► │ /api/lifechain/*          │ ─────► │ lifechain      (map-facing)     │
 │ Administration: patients,│                  │  (one function, 11 routes)│        │   users, boxes, vials,          │
 │   verify, administer     │ ◄─────────────── │                           │ ◄───── │   scan_events                   │
 │ Activity log             │                  └───────────────────────────┘        │ lifecycle_phi  (patient data)   │
 │                          │                  ┌───────────────────────────┐        │   patients, administrations     │
 │ Photos: ON THE PHONE ONLY│                  │ G70 map (React, MapLibre) │ ─────► │ (map reads `lifecycle` only,    │
-└──────────────────────────┘                  │  GET /api/lifecycle/map   │  no    │  through the public map route)  │
+└──────────────────────────┘                  │  GET /api/lifechain/map   │  no    │  through the public map route)  │
                                               │  (public, no login)       │  auth  └─────────────────────────────────┘
                                               └───────────────────────────┘
 ```
@@ -57,7 +57,7 @@ All documents carry `orgId: "org_demo"` (single organization for now). Seeded do
 | `role` | string | `nurse` (only role so far) | 🔒 |
 | `passwordHash` | string | `scrypt$<salt>$<hash>` | ⛔ |
 
-Users are added with `npm run lifecycle:add-user` in G70.
+Users are added with `npm run lifechain:add-user` in G70.
 
 ### 3.2 `lifecycle.boxes`
 
@@ -182,9 +182,9 @@ Vial:  ordered ──(with its box)──► in_transit ──(with its box)─�
 
 ---
 
-## 5. What the map can use today: `GET /api/lifecycle/map`
+## 5. What the map can use today: `GET /api/lifechain/map`
 
-Public (no login), reads only `lifecycle`, coordinates rounded to 2 decimals. Production: `https://g70intelligence.com/api/lifecycle/map`.
+Public (no login), reads only `lifecycle`, coordinates rounded to 2 decimals. Production: `https://g70intelligence.com/api/lifechain/map`.
 
 ```jsonc
 {
@@ -294,9 +294,9 @@ Keep the rule: counts, places and times only. No tag IDs, user IDs, patient data
 | Coordinates | Places: `{ lat, lng }`; events stored as GeoJSON `[lng, lat]`; map feed rounds to 2 decimals |
 | Databases | `lifecycle` (env `LIFECYCLE_DB`), `lifecycle_phi` (env `LIFECYCLE_PHI_DB`) on the G70 Atlas cluster |
 
-**Demo data** (`npm run seed:lifecycle -- --reset` in G70):
+**Demo data** (`npm run seed:lifechain -- --reset` in G70):
 
-The demo matches the journey story on the G70 map (`src/data/lifecycleStages.json`): one cold box of 1,000 COVID-19 doses, ordered from a US supplier (Baltimore) for Yanawaki Primary Health Center in Kano Municipal (from GRID3), shipped and last scanned at Lagos port. `--reset` clears boxes, vials, scan events, patients and administrations, never users.
+The demo matches the journey story on the G70 map (`src/data/lifechainStages.json`): one cold box of 1,000 COVID-19 doses, ordered from a US supplier (Baltimore) for Yanawaki Primary Health Center in Kano Municipal (from GRID3), shipped and last scanned at Lagos port. `--reset` clears boxes, vials, scan events, patients and administrations, never users.
 
 | Box | Status | Origin → destination | Now in | Vials |
 |---|---|---|---|---|
