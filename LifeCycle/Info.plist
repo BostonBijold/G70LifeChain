@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NFCReaderUsageDescription</key>
 	<string>LifeCycle reads the NFC tags on boxes and vials to record when they are received and administered.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>LifeCycle takes photos of the nurse and the patient to record who gave and who received each dose. Photos stay on this phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>LifeCycle records where each box and vial scan happens.</string>
 	<key>UILaunchScreen</key>

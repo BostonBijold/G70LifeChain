@@ -9,9 +9,11 @@ struct PatientRoute: Hashable {
 struct AdministrationView: View {
     @Environment(AppModel.self) private var model
     @Environment(AdministrationStore.self) private var administration
+    @Environment(LocalPhotoStore.self) private var photos
     @State private var path: [PatientRoute] = []
     @State private var search = ""
     @State private var showNewPatient = false
+    @State private var showSelfie = false
 
     private var filtered: [Patient] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
@@ -26,6 +28,18 @@ struct AdministrationView: View {
                     LabeledContent("Vials available", value: administration.vialsAvailable.map(String.init) ?? "–")
                     if let error = administration.error {
                         Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    }
+                }
+
+                if let userId = model.user?.id, photos.nurseReferenceURL(userId) == nil {
+                    Section {
+                        Button {
+                            showSelfie = true
+                        } label: {
+                            Label("Add your reference photo", systemImage: "person.crop.square.badge.camera")
+                        }
+                    } footer: {
+                        Text("A photo of you for matching later. Stored on this phone only.")
                     }
                 }
 
@@ -60,6 +74,11 @@ struct AdministrationView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if administration.isRefreshing { ProgressView() }
                     SettingsButton()
+                }
+            }
+            .fullScreenCover(isPresented: $showSelfie) {
+                SingleCaptureView(title: "Your reference photo", position: .front) { jpeg in
+                    if let userId = model.user?.id { try? photos.setNurseReference(jpeg, userId: userId) }
                 }
             }
             .sheet(isPresented: $showNewPatient) {

@@ -30,6 +30,7 @@ targets:
           - arm64
         NFCReaderUsageDescription: LifeCycle reads the NFC tags on boxes and vials to record when they are received and administered.
         NSLocationWhenInUseUsageDescription: LifeCycle records where each box and vial scan happens.
+        NSCameraUsageDescription: LifeCycle takes photos of the nurse and the patient to record who gave and who received each dose. Photos stay on this phone.
     entitlements:
       path: LifeCycle/LifeCycle.entitlements
       properties:

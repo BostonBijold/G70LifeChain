@@ -55,12 +55,16 @@ LifeCycle/
   Features/Auth/       LoginView
   Features/Shipments/  ShipmentsStore, ShipmentsView (tab), BoxScanView (Ship box and Receive box)
   Features/Administration/  AdministrationStore, AdministrationView (tab: patient list), NewPatientView (intake),
-                            PatientAdministerView (select vaccine, scan, history)
+                            PatientAdministerView (select vaccine, verify, scan, history),
+                            Verification/ (DualCaptureView, SingleCaptureView, photo thumbnails)
+  Core/Camera/         DualCamera, SingleCamera, CameraSupport (capture, simulated-camera detection)
+  Core/Photos/         LocalPhotoStore (on-phone photo storage), PhotoProcessing (resize, face check, placeholders)
   Features/Activity/   ActivityView (shared scan log)
   Features/Settings/   SettingsView, mock tools
   Shared/              ScanResultCard, ScanButton, ManualTagEntryView, MockBadge, SettingsButton + SettingsSheet
-LifeCycleTests/        ShipmentsRulesTests, AdministrationRulesTests, SharedRulesTests (auth, event log, mock tools), ContractTests
-LifeCycleUITests/      AdministerFlowUITests (new patient, select vaccine, scan, reused vial refused),
+LifeCycleTests/        ShipmentsRulesTests, AdministrationRulesTests, SharedRulesTests (auth, event log, mock tools), ContractTests,
+                       LocalPhotoStoreTests, PhotoProcessingTests, LiveAPITests (opt-in)
+LifeCycleUITests/      AdministerFlowUITests (new patient with photo, verify with simulated dual camera, scan, reused verification and vial refused),
                        ShipmentsFlowUITests (statuses with locations; receiving an ordered box refused; ship Box E,
                        second ship refused; receive Box E)
 ```
@@ -69,7 +73,7 @@ Tabs: **Shipments**, **Administer**, **Activity**. Settings opens as a sheet fro
 
 **Shipments screen:** "Ship box" and "Receive box" at the top, then three sections, Ordered, In transit and Received. Each box shows "At supplier: Lagos, Nigeria" (ordered), "Last seen: Abuja, Nigeria" (in transit) or "Received in Kano, Nigeria" (received), with how long ago, plus its route (origin → destination).
 
-**Administer flow:** patient list (search, "New patient") → patient screen → select vaccine → "Scan vial to administer" → result → "Administer another" or "Done". Saving a new patient opens that patient straight away.
+**Administer flow:** patient list (search, "New patient") → patient screen → select vaccine → "Verify nurse and patient" (dual photo) → "Scan vial to administer" → result → "Administer another" or "Done". Saving a new patient opens that patient straight away.
 
 - **Server mode** (Settings): `Mock` (default) or `Live` with a base URL, e.g. `https://<g70-host>/api/lifecycle`.
 - **Manual tag entry** is used automatically when NFC is unavailable (simulator) and can be forced in Settings. In mock mode it lists demo tags of the kind being scanned (boxes or vials), usable ones first.
@@ -276,6 +280,44 @@ Demo geography (real cities, demo data): supplier in **Lagos, Nigeria** (Box D f
 - **Patients** (fictional): Ada Okafor 34 F (`pat_demo1`), Tomas Reyes 61 M (`pat_demo2`), Mei Chen 8 F (`pat_demo3`).
 
 Demo script: ship Box E (moves to In transit), ship it again (rejected `already_shipped`), receive Box E (moves to Received). Add a new patient, select COVID-19, scan a Box C vial (administered), scan it again (rejected `already_administered`), scan a Box D flu vial with COVID-19 selected (rejected `wrong_product`), then select Influenza and scan it again (administered). Receive Box A, scan a Box B vial before receiving Box B (rejected `vial_not_received`), receive Box B, scan `…0204` (rejected `expired`).
+
+## Photo verification at administration (BUILT: photos stored on the phone only)
+
+**Goal:** record who gave the dose and to whom, at the moment it is given. One tap captures a photo of the **patient** (rear camera) and the **nurse** (front camera) together. Photos only for now; face matching (biometrics) and Face ID come later and elsewhere.
+
+**Status: built in the app as a proof of concept with local storage.** Photos are stored on the phone, not on the server; the G70 API is unchanged. Tested in the simulator with a simulated camera (unit tests and the Administer UI test); the real cameras still need testing on a device.
+
+**Flow (patient screen):**
+
+```
+Patient list ─► Patient screen
+                 1. Select vaccine
+                 2. Verify ──► dual camera: rear = patient (full screen), front = nurse (small corner)
+                 │             ► review both photos with a face check (Vision: at least one face in each) · Retake / Use
+                 3. Scan vial to administer   (disabled until verified)
+                 4. Result
+```
+
+- **Taken last, right before the vial scan,** not at patient selection, so the photos, the patient and the vial form one record of one moment.
+- **Valid for 5 minutes, for this patient only.** Leaving the screen or waiting longer asks again. A refused vial scan (wrong vaccine, used vial) does not need new photos; a successful administration uses the verification up.
+- **Patient screen** shows a thumbnail strip ("Verified 10:42 · Retake"). Patient history shows both photos for each dose.
+- **Reference photos for later matching:** an optional patient photo (rear camera) in the new-patient intake form, also tappable on the patient screen; the nurse's own photo from "Add your reference photo" on the Administer tab or Settings → Account → Reference photo.
+- **Camera:** `AVCaptureMultiCamSession` (A12 or newer; the demo phones are iPhone 17 and iPhone 12), two preview layers, two photo outputs fired from one shutter tap (milliseconds apart, not frame-synced; lower resolution than a single-camera photo). Phones without multi-camera support fall back to two quick photos in sequence (rear, then front). The simulator has no camera: test on device. Needs `NSCameraUsageDescription`.
+
+**Storage (built, proof of concept):** `LocalPhotoStore` keeps JPEGs (max 1600 px, about 200–400 KB) in Application Support/Photos with complete file protection (unreadable while the phone is locked), excluded from iCloud backup. An index links each verification to the administration that used it (`markUsed` after a successful `administer`) and holds the reference photos. Limits: photos exist only on the phone that took them; deleting the app deletes them; verification is enforced by the app, not the server. "Reset demo data" (mock) and `-uiTestReset` delete the photos too.
+
+**Camera (built):** `DualCamera` (both cameras, multi-cam formats up to 1920 px wide), `SingleCamera` (reference photos, and the two-photos-in-sequence fallback when dual capture isn't supported or fails), and a simulated camera with labelled placeholder photos where there is no camera (simulator, UI tests; no face check). The face check runs on the captured photos, not on the live preview.
+
+**API (G70, later; not built):** for server-side storage and enforcement.
+1. `POST administration/verifications` with `patientId` and two JPEG photos (compressed to roughly 200 KB each, well under Vercel's 4.5 MB request limit) → `{ verificationId, takenAt }`.
+2. `administer` adds `verificationId`. The server checks that it belongs to this nurse and this patient, is under 5 minutes old, and is unused; new rejection codes for a missing, expired or used verification.
+3. Photos stored privately in `lifecycle_phi` (never public URLs, never in the `map` route), served only through authenticated routes.
+
+**Decisions (2026-11-28):**
+- This is a **demo**: HIPAA and biometric-consent requirements are out of scope for now.
+- Patients who can't be photographed, and who appears in the rear shot for a child: **not handled for now.**
+- Masks and face shields making the nurse's photo harder: **acceptable.**
+- **Face ID / biometric matching: later, elsewhere.** Now: photos only (Vision is used only to check that a face is present, not to identify anyone).
 
 ## Hardware checks (before relying on real tags)
 

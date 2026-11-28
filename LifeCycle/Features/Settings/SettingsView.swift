@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(LocalPhotoStore.self) private var photos
+    @State private var showSelfie = false
     @State private var confirmReset = false
     @State private var resetDone = false
 
@@ -12,6 +14,16 @@ struct SettingsView: View {
                 Section("Account") {
                     LabeledContent("Name", value: user.name)
                     LabeledContent("Email", value: user.email)
+                    Button {
+                        showSelfie = true
+                    } label: {
+                        HStack {
+                            Text("Reference photo").foregroundStyle(.primary)
+                            Spacer()
+                            LocalPhotoThumb(url: photos.nurseReferenceURL(user.id), size: 36)
+                            Text(photos.nurseReferenceURL(user.id) == nil ? "Take" : "Retake")
+                        }
+                    }
                     Button("Sign out", role: .destructive) { model.signOut() }
                 }
             }
@@ -46,7 +58,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Mock server")
                 } footer: {
-                    Text(resetDone ? "Demo data reset." : "Mock data is stored on this phone only.")
+                    Text(resetDone ? "Demo data and photos reset." : "Mock data is stored on this phone only. Reset also deletes the photos on this phone.")
                 }
             }
 
@@ -55,10 +67,16 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+        .fullScreenCover(isPresented: $showSelfie) {
+            SingleCaptureView(title: "Your reference photo", position: .front) { jpeg in
+                if let userId = model.user?.id { try? photos.setNurseReference(jpeg, userId: userId) }
+            }
+        }
         .confirmationDialog("Reset all mock boxes, vials and scans?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Reset", role: .destructive) {
                 Task {
                     await MockLifeCycleAPI.shared.reset()
+                    photos.clearAll()
                     resetDone = true
                     await model.refreshAll()
                 }

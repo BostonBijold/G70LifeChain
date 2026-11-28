@@ -46,6 +46,8 @@ final class AppModel {
 
     let shipments = ShipmentsStore()
     let administration = AdministrationStore()
+    /// Verification and reference photos, stored on this phone only.
+    let photos: LocalPhotoStore
     let tagReader = TagReader()
     let location = LocationProvider()
 
@@ -62,10 +64,12 @@ final class AppModel {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        photos = LocalPhotoStore()
         serverMode = ServerMode(rawValue: defaults.string(forKey: Keys.serverMode) ?? "") ?? .mock
         liveBaseURL = defaults.string(forKey: Keys.liveBaseURL) ?? ""
         forceManualEntry = defaults.bool(forKey: Keys.forceManual)
         if ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
+            photos.clearAll()
             serverMode = .mock
             forceManualEntry = true
             keychain.delete(Keys.token)

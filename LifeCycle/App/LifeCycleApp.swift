@@ -10,6 +10,7 @@ struct LifeCycleApp: App {
                 .environment(model)
                 .environment(model.shipments)
                 .environment(model.administration)
+                .environment(model.photos)
         }
     }
 }

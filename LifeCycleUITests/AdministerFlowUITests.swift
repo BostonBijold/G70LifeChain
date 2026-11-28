@@ -26,12 +26,27 @@ final class AdministerFlowUITests: XCTestCase {
         app.textFields["Last name"].tap(); app.textFields["Last name"].typeText("Adams")
         app.textFields["Age"].tap(); app.textFields["Age"].typeText("29")
         app.buttons["Female"].tap()
+        app.buttons["Done"].firstMatch.tap() // keyboard
+        // Optional intake photo (simulated camera in the simulator).
+        app.buttons["Take patient photo"].tap()
+        app.buttons["Take photo"].tap()
+        XCTAssertTrue(app.buttons["Use photo"].waitForExistence(timeout: 5))
+        app.buttons["Use photo"].tap()
+        XCTAssertTrue(app.buttons["Retake photo"].waitForExistence(timeout: 5), "intake shows the photo")
         snapshot("2-intake-form")
         app.buttons["Save"].tap()
 
         XCTAssertTrue(app.staticTexts["Lina Adams"].waitForExistence(timeout: 5), "opens the new patient")
+        XCTAssertTrue(app.buttons["Retake patient photo"].exists, "intake photo became the patient's reference photo")
         app.buttons["COVID-19 vaccine"].firstMatch.tap()
+
+        // Scanning is blocked until nurse and patient are verified with the dual photo.
+        XCTAssertFalse(app.buttons["Scan vial to administer"].isEnabled, "scan needs verification first")
         snapshot("3-patient-vaccine-selected")
+        verify()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Verified'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Scan vial to administer"].isEnabled)
+        snapshot("3a-verified")
 
         app.buttons["Scan vial to administer"].tap()
         XCTAssertTrue(demoTag("Box C vial 1").waitForExistence(timeout: 5), "usable vials are listed first")
@@ -39,15 +54,28 @@ final class AdministerFlowUITests: XCTestCase {
         enterTag("04aa0000000301")
 
         XCTAssertTrue(app.staticTexts["Administered"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["COVID-19 vaccine"].waitForExistence(timeout: 5), "history shows the dose")
+        XCTAssertTrue(app.buttons["Verification photos"].waitForExistence(timeout: 5), "history shows the dose with its photos")
         snapshot("4-administered")
 
-        // A second scan of the same vial for the same patient is refused.
+        // The verification was used up: the next dose needs new photos. A second scan of the same vial is refused.
         app.buttons["Administer another"].tap()
+        XCTAssertTrue(app.buttons["Verify nurse and patient"].waitForExistence(timeout: 5), "used verification can't be reused")
+        XCTAssertFalse(app.buttons["Scan vial to administer"].isEnabled)
+        verify()
         app.buttons["Scan vial to administer"].tap()
         enterTag("04aa0000000301")
         XCTAssertTrue(app.staticTexts["Vial already administered"].waitForExistence(timeout: 8))
         snapshot("5-rejected-second-scan")
+    }
+
+    /// Verify nurse and patient with the (simulated) dual camera: take, review, use.
+    private func verify() {
+        app.buttons["Verify nurse and patient"].tap()
+        XCTAssertTrue(app.buttons["Take photos"].waitForExistence(timeout: 5), "dual camera opens")
+        snapshot("3c-dual-camera")
+        app.buttons["Take photos"].tap()
+        XCTAssertTrue(app.buttons["Use photos"].waitForExistence(timeout: 5), "review screen")
+        app.buttons["Use photos"].tap()
     }
 
     /// A row in the manual tag-entry sheet; its accessibility label starts with the demo tag name.

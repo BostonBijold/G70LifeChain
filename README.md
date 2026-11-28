@@ -10,7 +10,7 @@ xcodegen generate          # after any change to project.yml or added/removed fi
 open LifeCycle.xcodeproj
 ```
 
-- **Simulator:** runs against the built-in mock server. NFC is replaced by a manual-entry sheet that lists the demo tag UIDs. Sign in as `nurse@demo.test` / `demo1234`.
+- **Simulator:** runs against the built-in mock server. NFC is replaced by a manual-entry sheet that lists the demo tag UIDs. The camera is replaced by a simulated camera with placeholder photos (the simulator has no camera). Sign in as `nurse@demo.test` / `demo1234`.
 - **iPhone (needed for NFC):** select your device and run. Signing uses team `X3DPK5Y29G`, bundle ID `com.bostonbijold.g70lifecycle` (Xcode registers the App ID and the NFC capability automatically). To test real stickers before the G70 routes exist: Settings → Mock server → *Create demo box from real tags*.
 - **Live server:** Settings → Server → Live, then enter `https://<g70-host>/api/lifecycle` (the G70 routes are not built yet).
 
