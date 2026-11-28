@@ -78,7 +78,8 @@ struct VialCounts: Codable, Sendable, Equatable {
 struct Box: Codable, Sendable, Equatable, Identifiable {
     let id: String
     let label: String
-    let tagUid: String
+    /// Can be replaced from Settings → Tags.
+    var tagUid: String
     var status: BoxStatus
     var vialCounts: VialCounts
     /// Where the order ships from (supplier) and where it is going.

@@ -21,6 +21,14 @@ struct HTTPLifeCycleAPI: LifeCycleAPI {
         try await send("POST", "shipments/receive", body: request, token: token)
     }
 
+    func assignBoxTag(_ request: TagAssignRequest, token: String) async throws -> BoxTagResponse {
+        try await send("POST", "shipments/tags/box", body: request, token: token)
+    }
+
+    func addVialTag(_ request: TagAssignRequest, token: String) async throws -> VialTagResponse {
+        try await send("POST", "shipments/tags/vial", body: request, token: token)
+    }
+
     func administrationSummary(token: String) async throws -> AdministrationSummaryResponse {
         try await send("GET", "administration/summary", body: Optional<LoginRequest>.none, token: token)
     }

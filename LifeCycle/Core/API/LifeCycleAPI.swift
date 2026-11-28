@@ -8,11 +8,14 @@ protocol AuthAPI: Sendable {
     func login(_ request: LoginRequest) async throws -> LoginResponse
 }
 
-/// `GET shipments/inventory`, `POST shipments/ship`, `POST shipments/receive`
+/// `GET shipments/inventory`, `POST shipments/ship`, `POST shipments/receive`,
+/// `POST shipments/tags/box`, `POST shipments/tags/vial`
 protocol ShipmentsAPI: Sendable {
     func inventory(token: String) async throws -> InventoryResponse
     func shipBox(_ request: BoxScanRequest, token: String) async throws -> BoxScanResponse
     func receiveBox(_ request: BoxScanRequest, token: String) async throws -> BoxScanResponse
+    func assignBoxTag(_ request: TagAssignRequest, token: String) async throws -> BoxTagResponse
+    func addVialTag(_ request: TagAssignRequest, token: String) async throws -> VialTagResponse
 }
 
 /// `GET administration/summary`, `GET/POST administration/patients`, `GET administration/patients/:id`,

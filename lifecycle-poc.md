@@ -6,7 +6,7 @@
 
 This repository (`G70LifeCycle`) holds a **native SwiftUI iPhone app** (`LifeCycle`) that scans NFC tags on boxes and vials. It is a companion to G70, not part of Ch'rps.
 
-- The app talks **only HTTPS JSON** to API routes that will live in the **G70 Vercel project** (`~/repos/g70`, one function `api/lifecycle.js` behind a `vercel.json` rewrite). **Implementation spec for the G70 team: [`docs/g70-api-handoff.md`](docs/g70-api-handoff.md).**.
+- The app talks **only HTTPS JSON** to API routes that will live in the **G70 Vercel project** (`~/repos/g70`, one function `api/lifecycle.js` behind a `vercel.json` rewrite). **Implementation spec for the G70 team: [`docs/g70-api-handoff.md`](docs/g70-api-handoff.md).** Data model and map integration: [`docs/g70-data-model.md`](docs/g70-data-model.md)..
 - Those routes read and write MongoDB. The G70 map reads the same collections.
 - The app **never connects to MongoDB directly**. There is no supported MongoDB driver for iOS (the Swift driver is server-only, and Atlas Device Sync and the Data API were retired in September 2025). A direct connection would also ship database credentials inside the app.
 - Until the G70 routes exist, the app runs against a **built-in mock server** (`MockLifeCycleAPI.swift`). It implements the same contract and the same state rules described below. The G70 routes are to be written from this doc, and the mock is the reference implementation.
@@ -110,8 +110,10 @@ Every non-2xx response has this body:
 | `expired` | 409 | `expiresOn` is before today (UTC) |
 | `wrong_product` | 409 | The scanned vial's `productCode` is not the selected vaccine (`serviceCode`) |
 | `unknown_patient` | 404 | `patientId` does not exist (not logged as a scan) |
+| `unknown_box` | 404 | `boxId` sent to `shipments/tags/*` does not exist (not logged as a scan) |
+| `tag_in_use` | 409 | `shipments/tags/*`: the sticker is already another box's tag or a dose (not logged as a scan) |
 
-Every rejection of a scan (`unknown_tag` through `wrong_product`) also writes a `rejected_scan` event with `reason` = the code. Validation (`400`), auth (`401`) and `unknown_patient` errors do not.
+Every rejection of a scan (`unknown_tag` through `wrong_product`) also writes a `rejected_scan` event with `reason` = the code. Validation (`400`), auth (`401`), `unknown_patient`, `unknown_box` and `tag_in_use` errors do not.
 
 ### Shared shapes
 
@@ -176,6 +178,15 @@ Request
 **Ship** (scanned when the box is taken out of inventory at the supplier): box `ordered` → `in_transit` (`shippedAt`, `shippedByUserId`); location set as below; every `ordered` vial in it → `in_transit`; one `box_shipped` event carrying `place`. An `in_transit` box is refused with `already_shipped`, a `received` one with `already_received`. MVP: any signed-in user can ship (no dispatcher role yet).
 
 **Receive**: box `in_transit` → `received` (`receivedAt`, `receivedByUserId`); `lastLocation` = `place`, or a coordinates-only Place from `gps` if no place was sent (unchanged if neither); `lastLocationAt` = now; every `in_transit` vial in it → `received`; one `box_received` event carrying `place`. An `ordered` box is refused with `box_not_in_transit` ("has not shipped yet").
+
+#### `POST /api/lifecycle/shipments/tags/box` and `POST /api/lifecycle/shipments/tags/vial`
+Register an NFC sticker for an existing shipment (app: Settings → Tags; works on mock and live). Not scans: no event is written and the box does not move. A `tagUid` must be unique across boxes and vials.
+
+Request (both): `{ "boxId": "box_a", "tagUid": "04:A1:B2:C3:D4:E5:99" }` (normalized like scan UIDs).
+
+**Box tag** → `200 { "box": Box, "replayed": false }`. The sticker replaces the box's `tagUid` (any status); the old sticker stops resolving. Sets `tagAssignedAt`, `tagAssignedByUserId` in MongoDB. Same tag as now → `replayed: true`, nothing changes.
+
+**Dose tag** → `200 { "box": Box, "vial": Vial, "replayed": false }`. Adds one vial to the box with this tag, copying `productCode`, `lotNumber` and `expiresOn` from the box's first vial (by id), with the box's current status (`ordered`, `in_transit` or `received`), so it follows the box through ship and receive. A box with no vials is refused with `invalid_request`. A tag that is already a dose in this box → `replayed: true`. The insert runs in a transaction that also writes the box, so a concurrent ship/receive cannot leave the new dose in the old status.
 
 ### Administration
 

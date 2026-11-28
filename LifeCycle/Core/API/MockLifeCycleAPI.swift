@@ -34,7 +34,8 @@ actor MockLifeCycleAPI: AuthAPI, ActivityAPI {
     struct DemoTag: Sendable, Hashable, Identifiable {
         enum Kind: Sendable { case box, vial }
         /// What the scan is for; decides which tags are usable and listed first.
-        enum Purpose: Sendable { case shipBox, receiveBox, administerVial }
+        /// `newTag`: registering a sticker, so no existing tags are suggested.
+        enum Purpose: Sendable { case shipBox, receiveBox, administerVial, newTag }
         let label: String
         let uid: String
         let kind: Kind
@@ -98,6 +99,7 @@ actor MockLifeCycleAPI: AuthAPI, ActivityAPI {
 
     /// Demo tags for the manual-entry sheet. With a purpose, only tags of that kind, usable ones first.
     func demoTags(for purpose: DemoTag.Purpose? = nil) -> [DemoTag] {
+        if purpose == .newTag { return [] }
         var tags: [DemoTag] = []
         for box in state.boxes.sorted(by: { $0.label < $1.label }) {
             tags.append(DemoTag(label: "\(box.label) (box, \(box.status.rawValue))", uid: box.tagUid,

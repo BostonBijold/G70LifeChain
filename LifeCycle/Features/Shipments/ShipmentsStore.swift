@@ -45,6 +45,19 @@ final class ShipmentsStore {
         }
     }
 
+    /// Registers a sticker for a shipment (Settings → Tags), then refreshes.
+    func assignBoxTag(boxId: String, tagUid: String) async throws -> BoxTagResponse {
+        guard let app else { throw APIError.misconfigured("App not ready") }
+        defer { Task { await refresh() } }
+        return try await app.authed { try await $0.assignBoxTag(TagAssignRequest(boxId: boxId, tagUid: tagUid), token: $1) }
+    }
+
+    func addVialTag(boxId: String, tagUid: String) async throws -> VialTagResponse {
+        guard let app else { throw APIError.misconfigured("App not ready") }
+        defer { Task { await refresh(); await app.administration.refresh() } }
+        return try await app.authed { try await $0.addVialTag(TagAssignRequest(boxId: boxId, tagUid: tagUid), token: $1) }
+    }
+
     func label(forBoxId id: String?) -> String? {
         boxes.first { $0.id == id }?.label
     }

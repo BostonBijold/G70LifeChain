@@ -34,6 +34,26 @@ struct BoxScanResponse: Codable, Sendable, Equatable {
     var replayed: Bool
 }
 
+/// Body of `shipments/tags/box` and `shipments/tags/vial`: register a sticker for a shipment.
+/// Box: the sticker replaces the box's tag. Vial: a new dose is added to the box with this sticker.
+struct TagAssignRequest: Codable, Sendable, Equatable {
+    let boxId: String
+    let tagUid: String
+}
+
+struct BoxTagResponse: Codable, Sendable, Equatable {
+    let box: Box
+    /// True when the box already had this tag (nothing changed).
+    var replayed: Bool
+}
+
+struct VialTagResponse: Codable, Sendable, Equatable {
+    let box: Box
+    let vial: Vial
+    /// True when this sticker was already a dose in this box (nothing changed).
+    var replayed: Bool
+}
+
 struct AdministerRequest: Codable, Sendable, Equatable {
     let clientEventId: String
     let clientAt: Date
@@ -114,18 +134,22 @@ enum RejectionCode: String, Sendable, CaseIterable {
     case expired
     case wrongProduct = "wrong_product"
     case unknownPatient = "unknown_patient"
+    case unknownBox = "unknown_box"
+    case tagInUse = "tag_in_use"
 
     var httpStatus: Int {
         switch self {
         case .invalidRequest: 400
         case .invalidCredentials, .unauthorized: 401
-        case .unknownTag, .unknownPatient: 404
+        case .unknownTag, .unknownPatient, .unknownBox: 404
         default: 409
         }
     }
 
-    /// Whether this rejection is logged as a `rejected_scan` event.
-    var isScanRejection: Bool { self != .unknownPatient && (httpStatus == 404 || httpStatus == 409) }
+    /// Whether this rejection is logged as a `rejected_scan` event. Tag registration is not a scan.
+    var isScanRejection: Bool {
+        ![.unknownPatient, .unknownBox, .tagInUse].contains(self) && (httpStatus == 404 || httpStatus == 409)
+    }
 
     var title: String {
         switch self {
@@ -143,6 +167,8 @@ enum RejectionCode: String, Sendable, CaseIterable {
         case .expired: "Vial expired"
         case .wrongProduct: "Wrong vaccine"
         case .unknownPatient: "Patient not found"
+        case .unknownBox: "Shipment not found"
+        case .tagInUse: "Sticker already in use"
         }
     }
 }

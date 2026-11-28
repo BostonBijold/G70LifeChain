@@ -50,6 +50,17 @@ struct SettingsView: View {
                 LabeledContent("Location", value: model.location.isDenied ? "Denied (scans send no GPS)" : "Allowed or not asked")
             }
 
+            if model.user != nil {
+                Section {
+                    NavigationLink("Box tag") { TagAssignView(kind: .box) }
+                    NavigationLink("Add dose tag") { TagAssignView(kind: .dose) }
+                } header: {
+                    Text("Tags")
+                } footer: {
+                    Text("Register NFC stickers for a shipment. Saved on the \(model.isMock ? "mock server on this phone" : "live server").")
+                }
+            }
+
             if model.isMock {
                 Section {
                     NavigationLink("Demo tag UIDs") { DemoTagsView() }
