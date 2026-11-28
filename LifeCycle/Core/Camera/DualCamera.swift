@@ -15,6 +15,11 @@ final class DualCamera: @unchecked Sendable {
     private let frontOutput = AVCapturePhotoOutput()
     private let queue = DispatchQueue(label: "lifecycle.dualcamera")
     private var configured = false
+    /// Set on the session queue during configuration.
+    private var backDevice: AVCaptureDevice?
+    private var frontDevice: AVCaptureDevice?
+    @MainActor private var backRotation: CameraRotation?
+    @MainActor private var frontRotation: CameraRotation?
 
     @MainActor
     init() {
@@ -40,6 +45,12 @@ final class DualCamera: @unchecked Sendable {
                 }
             }
         }
+        await attachRotation()
+    }
+
+    @MainActor private func attachRotation() {
+        if backRotation == nil, let backDevice { backRotation = CameraRotation(device: backDevice, previewLayer: backPreview) }
+        if frontRotation == nil, let frontDevice { frontRotation = CameraRotation(device: frontDevice, previewLayer: frontPreview) }
     }
 
     func stop() {
@@ -47,9 +58,12 @@ final class DualCamera: @unchecked Sendable {
     }
 
     /// Both photos from one tap: (patient = back camera, nurse = front camera), as camera file data (HEIC/JPEG).
+    @MainActor
     func capture() async throws -> (patient: Data, nurse: Data) {
-        async let patient = PhotoCaptureProcessor.capture(backOutput, on: queue)
-        async let nurse = PhotoCaptureProcessor.capture(frontOutput, on: queue)
+        let backAngle = backRotation?.captureAngle ?? 90
+        let frontAngle = frontRotation?.captureAngle ?? 90
+        async let patient = PhotoCaptureProcessor.capture(backOutput, on: queue, rotation: backAngle)
+        async let nurse = PhotoCaptureProcessor.capture(frontOutput, on: queue, rotation: frontAngle)
         return try await (patient, nurse)
     }
 
@@ -74,6 +88,7 @@ final class DualCamera: @unchecked Sendable {
             throw CameraError.unavailable("No \(position == .back ? "rear" : "front") camera.")
         }
         useMultiCamFormat(device)
+        if position == .back { backDevice = device } else { frontDevice = device }
         let input = try AVCaptureDeviceInput(device: device)
         guard session.canAddInput(input) else { throw CameraError.unavailable("Can't add the \(position == .back ? "rear" : "front") camera.") }
         session.addInputWithNoConnections(input)
@@ -87,7 +102,6 @@ final class DualCamera: @unchecked Sendable {
         let photoConnection = AVCaptureConnection(inputPorts: [port], output: output)
         guard session.canAddConnection(photoConnection) else { throw CameraError.unavailable("Can't connect the photo output.") }
         session.addConnection(photoConnection)
-        CameraHardware.setPortrait(photoConnection)
         if let largest = device.activeFormat.supportedMaxPhotoDimensions.last {
             output.maxPhotoDimensions = largest
         }
@@ -95,7 +109,7 @@ final class DualCamera: @unchecked Sendable {
         let previewConnection = AVCaptureConnection(inputPort: port, videoPreviewLayer: preview)
         guard session.canAddConnection(previewConnection) else { throw CameraError.unavailable("Can't connect the preview.") }
         session.addConnection(previewConnection)
-        CameraHardware.setPortrait(previewConnection)
+        // Rotation of both connections is set by CameraRotation (preview) and at capture (photo).
     }
 
     /// The largest multi-cam-capable format up to 1920 px wide, so two cameras fit the hardware budget.

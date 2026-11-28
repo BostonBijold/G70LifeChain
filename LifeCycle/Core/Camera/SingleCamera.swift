@@ -9,6 +9,7 @@ final class SingleCamera: @unchecked Sendable {
     private let output = AVCapturePhotoOutput()
     private let queue = DispatchQueue(label: "lifecycle.singlecamera")
     private var input: AVCaptureDeviceInput?
+    @MainActor private var rotation: CameraRotation?
 
     @MainActor
     init() {
@@ -22,19 +23,28 @@ final class SingleCamera: @unchecked Sendable {
             try self.use(position)
             if !self.session.isRunning { self.session.startRunning() }
         }
+        await attachRotation(position)
     }
 
     /// Switches cameras while running.
     func switchTo(_ position: AVCaptureDevice.Position) async throws {
         try await onQueue { try self.use(position) }
+        await attachRotation(position)
+    }
+
+    /// A new coordinator per camera: front and back can need different angles.
+    @MainActor private func attachRotation(_ position: AVCaptureDevice.Position) {
+        guard let device = CameraHardware.device(position) else { return }
+        rotation = CameraRotation(device: device, previewLayer: preview)
     }
 
     func stop() {
         queue.async { if self.session.isRunning { self.session.stopRunning() } }
     }
 
+    @MainActor
     func capture() async throws -> Data {
-        try await PhotoCaptureProcessor.capture(output, on: queue)
+        try await PhotoCaptureProcessor.capture(output, on: queue, rotation: rotation?.captureAngle ?? 90)
     }
 
     // MARK: On queue
@@ -62,8 +72,6 @@ final class SingleCamera: @unchecked Sendable {
         if let largest = device.activeFormat.supportedMaxPhotoDimensions.last {
             output.maxPhotoDimensions = largest
         }
-        CameraHardware.setPortrait(output.connection(with: .video))
-        CameraHardware.setPortrait(preview.connection)
     }
 
     private func onQueue(_ work: @escaping @Sendable () throws -> Void) async throws {

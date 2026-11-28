@@ -43,11 +43,31 @@ enum CameraHardware {
         AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position)
     }
 
-    /// The app is portrait-only: 90° puts both preview and photo upright when the phone is held upright.
-    static func setPortrait(_ connection: AVCaptureConnection?) {
-        guard let connection, connection.isVideoRotationAngleSupported(90) else { return }
-        connection.videoRotationAngle = 90
+}
+
+/// Keeps one camera's preview upright and gives the angle for an upright photo, using the system's
+/// `RotationCoordinator`. Needed because cameras are not all mounted alike: a fixed 90° is right for the rear
+/// camera but leaves some front cameras (e.g. the square Center Stage sensor on iPhone 17) sideways.
+@MainActor
+final class CameraRotation {
+    private let coordinator: AVCaptureDevice.RotationCoordinator
+    private var observation: NSKeyValueObservation?
+
+    init(device: AVCaptureDevice, previewLayer: AVCaptureVideoPreviewLayer) {
+        coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: previewLayer)
+        let apply: @MainActor (CGFloat) -> Void = { [weak previewLayer] angle in
+            guard let connection = previewLayer?.connection, connection.isVideoRotationAngleSupported(angle) else { return }
+            connection.videoRotationAngle = angle
+        }
+        apply(coordinator.videoRotationAngleForHorizonLevelPreview)
+        observation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { _, change in
+            guard let angle = change.newValue else { return }
+            Task { @MainActor in apply(angle) }
+        }
     }
+
+    /// Angle that makes the photo level with the horizon for how the phone is held right now.
+    var captureAngle: CGFloat { coordinator.videoRotationAngleForHorizonLevelCapture }
 }
 
 /// One photo capture as async/await. Keeps itself alive until the capture finishes
@@ -56,9 +76,13 @@ final class PhotoCaptureProcessor: NSObject, AVCapturePhotoCaptureDelegate, @unc
     private var continuation: CheckedContinuation<Data, Error>?
     private var keepAlive: PhotoCaptureProcessor?
 
-    static func capture(_ output: AVCapturePhotoOutput, on queue: DispatchQueue) async throws -> Data {
+    /// `rotation`: from `CameraRotation.captureAngle`, so the photo is stored upright.
+    static func capture(_ output: AVCapturePhotoOutput, on queue: DispatchQueue, rotation: CGFloat) async throws -> Data {
         try await withCheckedThrowingContinuation { continuation in
             queue.async {
+                if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(rotation) {
+                    connection.videoRotationAngle = rotation
+                }
                 let processor = PhotoCaptureProcessor(continuation)
                 let settings = AVCapturePhotoSettings()
                 settings.maxPhotoDimensions = output.maxPhotoDimensions
