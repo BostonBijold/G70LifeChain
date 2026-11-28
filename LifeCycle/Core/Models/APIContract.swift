@@ -105,6 +105,32 @@ struct AdministrationSummaryResponse: Codable, Sendable, Equatable {
     let generatedAt: Date
 }
 
+/// `GET stock`: medication delivered to the clinic (vials from received boxes), by product.
+struct StockResponse: Codable, Sendable, Equatable {
+    let products: [StockProduct]
+    let generatedAt: Date
+}
+
+struct StockProduct: Codable, Sendable, Equatable, Identifiable {
+    let productCode: String
+    let name: String
+    /// Received, not expired: can be administered now.
+    let onHand: Int
+    let administered: Int
+    /// Received but past expiry.
+    let expired: Int
+    /// Lots with doses on hand, soonest expiry first.
+    let lots: [StockLot]
+    var id: String { productCode }
+}
+
+struct StockLot: Codable, Sendable, Equatable, Identifiable {
+    let lotNumber: String
+    let expiresOn: String
+    let onHand: Int
+    var id: String { "\(lotNumber)|\(expiresOn)" }
+}
+
 struct EventsResponse: Codable, Sendable, Equatable {
     let events: [ScanEvent]
 }

@@ -30,6 +30,8 @@ struct RootView: View {
                         .tabItem { Label("Shipments", systemImage: "shippingbox") }
                     AdministrationView()
                         .tabItem { Label("Administer", systemImage: "syringe") }
+                    InventoryView()
+                        .tabItem { Label("Inventory", systemImage: "cross.vial") }
                     ActivityView()
                         .tabItem { Label("Activity", systemImage: "list.bullet.rectangle") }
                 }

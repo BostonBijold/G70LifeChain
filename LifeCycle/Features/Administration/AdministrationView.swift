@@ -24,9 +24,8 @@ struct AdministrationView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                Section {
-                    LabeledContent("Vials available", value: administration.vialsAvailable.map(String.init) ?? "–")
-                    if let error = administration.error {
+                if let error = administration.error {
+                    Section {
                         Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                     }
                 }

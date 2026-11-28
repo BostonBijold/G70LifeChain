@@ -50,6 +50,10 @@ struct HTTPLifeCycleAPI: LifeCycleAPI {
         try await send("POST", "administration/administer", body: request, token: token)
     }
 
+    func stock(token: String) async throws -> StockResponse {
+        try await send("GET", "stock", body: Optional<LoginRequest>.none, token: token)
+    }
+
     func recentEvents(limit: Int, token: String) async throws -> EventsResponse {
         try await send("GET", "events?limit=\(limit)", body: Optional<LoginRequest>.none, token: token)
     }

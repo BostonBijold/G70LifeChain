@@ -9,7 +9,6 @@ final class AdministrationStore {
     @ObservationIgnored weak var app: AppModel?
 
     private(set) var patients: [Patient] = []
-    private(set) var vialsAvailable: Int?
     private(set) var error: String?
     private(set) var isRefreshing = false
 
@@ -18,10 +17,7 @@ final class AdministrationStore {
         isRefreshing = true
         defer { isRefreshing = false }
         do {
-            async let list = app.authed { try await $0.patients(token: $1) }
-            async let summary = app.authed { try await $0.administrationSummary(token: $1) }
-            patients = try await list.patients
-            vialsAvailable = try await summary.vialsAvailable
+            patients = try await app.authed { try await $0.patients(token: $1) }.patients
             error = nil
         } catch {
             self.error = (error as? APIError)?.errorDescription ?? error.localizedDescription
@@ -60,7 +56,6 @@ final class AdministrationStore {
 
     func clear() {
         patients = []
-        vialsAvailable = nil
         error = nil
     }
 }

@@ -239,6 +239,10 @@ Checks, in order: `serviceCode` in the catalog (else 400) → patient exists (el
 
 ### Shared
 
+#### `GET /api/lifecycle/stock`
+→ `200 { "products": [{ "productCode", "name", "onHand", "administered", "expired", "lots": [{ "lotNumber", "expiresOn", "onHand" }] }], "generatedAt" }`
+Medication delivered to the clinic, by product, for the Inventory tab ("COVID-19 vaccine · 1,000 doses"). Counts vials from received boxes only (`received` or `administered`); ordered and in-transit stock is not included, void vials are not counted. `onHand` = received and not expired; `expired` = received and past `expiresOn`; `lots` lists lots with doses on hand, soonest expiry first. Products sorted by name.
+
 #### `GET /api/lifecycle/events?limit=50`
 → `200 { "events": [ScanEvent] }`, newest first, max 200. Ties on `at` are broken by insertion order, newest first (sort `{ at: -1, _id: -1 }`), so events written in the same millisecond keep their order.
 

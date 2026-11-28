@@ -28,9 +28,14 @@ protocol AdministrationAPI: Sendable {
     func administer(_ request: AdministerRequest, token: String) async throws -> AdministerResponse
 }
 
+/// `GET stock` — delivered medication on hand, by product (Inventory tab).
+protocol StockAPI: Sendable {
+    func stock(token: String) async throws -> StockResponse
+}
+
 /// `GET events` — the shared scan log for both features.
 protocol ActivityAPI: Sendable {
     func recentEvents(limit: Int, token: String) async throws -> EventsResponse
 }
 
-typealias LifeCycleAPI = AuthAPI & ShipmentsAPI & AdministrationAPI & ActivityAPI
+typealias LifeCycleAPI = AuthAPI & ShipmentsAPI & AdministrationAPI & StockAPI & ActivityAPI
