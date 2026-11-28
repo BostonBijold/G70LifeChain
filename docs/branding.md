@@ -2,7 +2,7 @@
 
 # LifeChain — G70 Branding Guide (for Claude Code)
 
-**Status (branch `branding-1`): Steps 0, 2, 4, 5, 6, 7 BUILT. Step 3 partial (logo image set + launch screen; app icon still empty, waiting for a vector logo). Step 8 partial (login light/dark only).** Defaults in use: system font (Jost not bundled), "by G70" lockup, no tagline, darkened slate dark mode. Goal: make the `LifeChain` iOS app (`~/repos/G70LifeChain`, native SwiftUI) look like it belongs to **g70.world**.
+**Status (branch `branding-1`): Steps 0, 2, 4, 5, 6, 7 BUILT. Step 3 BUILT (G70 LifeChain logo, redrawn in Jost from the G70 TSE Prime mark: image set, launch screen and 1024 app icon; sources in `docs/brand/g70-lifechain-logo.*`). Step 8 partial (login light/dark only).** Defaults in use: system font (Jost not bundled), "by G70" lockup, no tagline, darkened slate dark mode. Goal: make the `LifeChain` iOS app (`~/repos/G70LifeChain`, native SwiftUI) look like it belongs to **g70.world**.
 
 ## Step 0 results (2026-11-28)
 
