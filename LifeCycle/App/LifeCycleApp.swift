@@ -4,6 +4,32 @@ import SwiftUI
 struct LifeCycleApp: App {
     @State private var model = AppModel()
 
+    init() {
+        Self.configureAppearance()
+    }
+
+    /// Brand chrome: nav and tab bars. Data screens keep system styling.
+    private static func configureAppearance() {
+        let accent = UIColor(named: "AccentColor")
+        let nav = UINavigationBarAppearance()
+        nav.configureWithDefaultBackground()
+        nav.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle)
+            .scaledFont(for: .systemFont(ofSize: 34, weight: .semibold))]
+        nav.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline)
+            .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold))]
+        UINavigationBar.appearance().standardAppearance = nav
+        UINavigationBar.appearance().compactAppearance = nav
+        UINavigationBar.appearance().tintColor = accent
+
+        let tab = UITabBarAppearance()
+        tab.configureWithDefaultBackground()
+        for item in [tab.stackedLayoutAppearance, tab.inlineLayoutAppearance, tab.compactInlineLayoutAppearance] {
+            item.selected.iconColor = accent
+            item.selected.titleTextAttributes = [.foregroundColor: accent ?? .tintColor]
+        }
+        UITabBar.appearance().standardAppearance = tab
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -11,6 +37,7 @@ struct LifeCycleApp: App {
                 .environment(model.shipments)
                 .environment(model.administration)
                 .environment(model.photos)
+                .tint(Theme.Palette.accent)
         }
     }
 }

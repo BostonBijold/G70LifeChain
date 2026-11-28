@@ -7,7 +7,7 @@ struct MockBadge: View {
             .font(.caption2.bold())
             .fixedSize()
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(.orange.opacity(0.2), in: Capsule())
-            .foregroundStyle(.orange)
+            .background(Theme.Palette.warning.opacity(0.2), in: Capsule())
+            .foregroundStyle(Theme.Palette.warning)
     }
 }

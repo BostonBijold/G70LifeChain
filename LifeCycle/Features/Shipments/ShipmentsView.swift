@@ -24,7 +24,7 @@ struct ShipmentsView: View {
                 if let error = shipments.error {
                     Section {
                         Label(error, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Theme.Palette.warning)
                     }
                 }
 
@@ -55,8 +55,8 @@ struct ShipmentsView: View {
             ForEach(boxes) { BoxRow(box: $0) }
         } header: {
             HStack {
-                StatusDot(status: status)
-                Text(status.title)
+                StatusPill(title: status.title, systemImage: StatusDot.icon(status), color: StatusDot.color(status))
+                    .textCase(nil)
                 Spacer()
                 Text("\(boxes.count)")
             }
@@ -129,9 +129,17 @@ struct StatusDot: View {
 
     static func color(_ status: BoxStatus) -> Color {
         switch status {
-        case .ordered: .gray
-        case .inTransit: .orange
-        case .received: .green
+        case .ordered: Theme.Palette.neutral
+        case .inTransit: Theme.Palette.warning
+        case .received: Theme.Palette.success
+        }
+    }
+
+    static func icon(_ status: BoxStatus) -> String {
+        switch status {
+        case .ordered: "doc.text"
+        case .inTransit: "shippingbox"
+        case .received: "checkmark.circle.fill"
         }
     }
 }

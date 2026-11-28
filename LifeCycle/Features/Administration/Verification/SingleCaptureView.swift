@@ -93,10 +93,10 @@ struct SingleCaptureView: View {
                 if simulated {
                     Label("Simulated photo: no face check", systemImage: "info.circle")
                 } else if ok {
-                    Label("Face found", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Label("Face found", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.Palette.success)
                 } else {
                     Label("No face found. Retake with the face clearly in frame.", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.Palette.warning)
                 }
             }
             .font(.subheadline)

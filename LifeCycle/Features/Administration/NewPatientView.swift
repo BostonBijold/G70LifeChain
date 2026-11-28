@@ -73,10 +73,10 @@ struct NewPatientView: View {
                 }
 
                 if let age, !(0...130).contains(age) {
-                    Section { Text("Age must be between 0 and 130.").foregroundStyle(.red) }
+                    Section { Label("Age must be between 0 and 130.", systemImage: "exclamationmark.octagon.fill").foregroundStyle(Theme.Palette.danger) }
                 }
                 if let error {
-                    Section { Text(error).foregroundStyle(.red) }
+                    Section { Label(error, systemImage: "exclamationmark.octagon.fill").foregroundStyle(Theme.Palette.danger) }
                 }
             }
             .scrollDismissesKeyboard(.interactively)

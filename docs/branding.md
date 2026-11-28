@@ -2,7 +2,7 @@
 
 # LifeCycle — G70 Branding Guide (for Claude Code)
 
-**Status: Step 0 DONE (branch `branding-1`) — tokens extracted and contrast-checked, awaiting review. Steps 2–8 NOT BUILT.** Goal: make the `LifeCycle` iOS app (`~/repos/G70LifeCycle`, native SwiftUI) look like it belongs to **g70.world**.
+**Status (branch `branding-1`): Steps 0, 2, 4, 5, 6, 7 BUILT. Step 3 partial (logo image set + launch screen; app icon still empty, waiting for a vector logo). Step 8 partial (login light/dark only).** Defaults in use: system font (Jost not bundled), "by G70" lockup, no tagline, darkened slate dark mode. Goal: make the `LifeCycle` iOS app (`~/repos/G70LifeCycle`, native SwiftUI) look like it belongs to **g70.world**.
 
 ## Step 0 results (2026-11-28)
 
@@ -14,6 +14,18 @@
 - **Contrast:** `docs/brand/contrast.md` (from `scripts/brand/contrast.py`). **All text and UI pairs pass AA in light and dark.** `BrandMark #7A9CC0` (2.86:1 on white) and gold (1.78:1 on white) are **decorative only**.
 - **Logo:** `logo-original.png` is **768×696 RGB PNG**, which is **below the ~1024 px threshold**. Its field is not transparent. It is not good enough for the 1024² app icon, so a vector (SVG/PDF) and a one-color white version are needed (open question 1).
 - **Caveat:** `home-full.png` is mostly blank below the hero because the sections lazy-load. The hero, blue band, footer and logo confirm the palette.
+
+## As built
+
+- Colors: `scripts/brand/make-colorsets.py` writes `Assets.xcassets/AccentColor.colorset` plus `Assets.xcassets/Brand/*.colorset` from `docs/brand-tokens.json`. `project.yml` sets `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor`.
+- `LifeCycle/Shared/Theme.swift`: Space, Radius (card 12, control 4), Palette (every colorset), Typeface (system font; `data` is monospaced).
+- `LifeCycle/Shared/BrandStyles.swift`: `.brandPrimary` / `.brandSecondary` button styles, `.brandCard(tint:)` (SurfaceElevated, hairline, 4 pt status edge), `StatusPill`, `BrandHeader` (logo, "LifeCycle", "by G70", gold rule).
+- Logo: `Assets.xcassets/Brand/G70Logo.imageset`, the unaltered site PNG as @3x. The launch screen uses `LaunchBackground` (`#7A9CC0`, same as the logo field) plus `G70Logo`.
+- `LifeCycleApp.init` configures the nav and tab bar appearance (semibold Dynamic-Type titles, accent selected tab); `.tint(AccentColor)` at the root.
+- `ScanButton` → `.brandPrimary`; `ScanResultCard` → `.brandCard` with StatusSuccess/StatusDanger.
+- `LoginView`: `BrandHeader` row, full-width brand Sign in button, error as icon + `StatusDanger`, inline title "Sign in".
+- Shipments section headers use `StatusPill` (`StatusDot.color` / `StatusDot.icon`). All former `.green/.orange/.red/.gray` now use status tokens, including `MockBadge` (StatusWarning) and the camera face indicators. Error texts gained icons.
+- On iOS 26 the full-width buttons inside a `Form` row are clipped to the row's capsule shape, so the 4 pt control radius only shows outside forms (e.g. `ScanButton`).
 
 ## Read this first: what is verified and what is not
 
@@ -150,12 +162,12 @@ If a custom font is adopted: add the font files, list them under `UIAppFonts` in
 ## Implementation order (one small commit each; do not restyle everything at once)
 
 1. ~~Step 0: extraction, `docs/brand/`, `docs/brand-tokens.json`, contrast report. **Stop and show the result.**~~ Done.
-2. Asset-catalog colors and `Theme.swift`; set `AccentColor`. Build and run. Nothing else changes yet.
-3. Logo asset, app icon, launch screen. Run `xcodegen generate` after editing `project.yml`.
-4. `BrandStyles.swift`; adopt in `ScanButton` and `ScanResultCard`.
-5. `LoginView` header.
-6. Tab bar and navigation bar appearance.
-7. Replace remaining hard-coded `.green/.orange/.red/.gray` with status tokens (`grep -rn "\.green\|\.orange\|\.red\|\.gray" LifeCycle` should show only the camera and `MockBadge` exceptions). Also covers the error/warning labels in `LoginView`, `NewPatientView`, `PatientAdministerView`, `AdministrationView`, `InventoryView` and `ShipmentsView:27`.
+2. ~~Asset-catalog colors and `Theme.swift`; set `AccentColor`.~~ Done.
+3. ~~Logo asset~~, app icon (pending vector logo), ~~launch screen~~. Run `xcodegen generate` after editing `project.yml`.
+4. ~~`BrandStyles.swift`; adopt in `ScanButton` and `ScanResultCard`.~~ Done.
+5. ~~`LoginView` header.~~ Done.
+6. ~~Tab bar and navigation bar appearance.~~ Done.
+7. ~~Done.~~ Replace remaining hard-coded `.green/.orange/.red/.gray` with status tokens (`grep -rn "\.green\|\.orange\|\.red\|\.gray" LifeCycle` should show only the camera and `MockBadge` exceptions). Also covers the error/warning labels in `LoginView`, `NewPatientView`, `PatientAdministerView`, `AdministrationView`, `InventoryView` and `ShipmentsView:27`.
 8. Screenshots of each tab and the scan states in light, dark and largest text size, saved to `docs/brand/screens/`.
 
 After each step: `xcodegen generate` (if files were added), build, run `LifeCycleTests` and `LifeCycleUITests` (command in `README.md`). Do not change API, models, NFC or camera code in this work.
@@ -163,11 +175,11 @@ After each step: `xcodegen generate` (if files were added), build, run `LifeCycl
 ## Acceptance checklist
 
 - [x] `docs/brand-tokens.json` exists, every value tagged `extracted` or `chosen`, contrast report attached
-- [ ] No hex literals in Swift; no remaining stock green/orange/red/gray outside the documented exceptions
+- [x] No hex literals in Swift; no remaining stock green/orange/red/gray outside the documented exceptions
 - [ ] Light and dark both pass AA; largest Dynamic Type does not clip the login or result card
 - [ ] Real app icon, no transparency; launch screen shows brand background and logo
 - [ ] Logo used unaltered, from the supplied files
-- [ ] Unit and UI tests pass unchanged
+- [x] Unit and UI tests pass unchanged (78 unit, 2 UI on iPhone 17 Pro, 2026-11-28)
 - [ ] Screens captured in `docs/brand/screens/`
 
 ## Out of scope

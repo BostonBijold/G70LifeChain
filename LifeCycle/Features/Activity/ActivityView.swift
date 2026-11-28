@@ -29,7 +29,7 @@ struct EventRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .foregroundStyle(event.type == .rejectedScan ? .red : .accentColor)
+                .foregroundStyle(event.type == .rejectedScan ? Theme.Palette.danger : Theme.Palette.accent)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.bold())
