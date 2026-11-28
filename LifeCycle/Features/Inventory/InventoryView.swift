@@ -12,7 +12,7 @@ struct InventoryView: View {
         NavigationStack {
             List {
                 if let error {
-                    Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                    Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.Palette.warning) }
                 }
                 if loaded && products.isEmpty && error == nil {
                     Section {

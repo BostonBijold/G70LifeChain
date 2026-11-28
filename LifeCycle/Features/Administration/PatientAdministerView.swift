@@ -115,7 +115,7 @@ struct PatientAdministerView: View {
 
             Section("History") {
                 if let loadError {
-                    Label(loadError, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    Label(loadError, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.Palette.warning)
                 } else if let detail, detail.administrations.isEmpty {
                     Text("No vaccines given yet").foregroundStyle(.secondary)
                 } else if detail == nil {
@@ -184,7 +184,7 @@ struct PatientAdministerView: View {
                         .buttonStyle(.plain)
                     VStack(alignment: .leading, spacing: 2) {
                         Label("Verified \(v.takenAt.formatted(date: .omitted, time: .shortened))", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Theme.Palette.success)
                             .font(.subheadline.weight(.semibold))
                         Text("Valid for \(Self.countdown(photos.remaining(v, at: now)))" + (v.simulated ? " · simulated" : ""))
                             .font(.caption).foregroundStyle(.secondary)
@@ -208,7 +208,7 @@ struct PatientAdministerView: View {
                 .disabled(locked || patient == nil)
             }
             if let photoError {
-                Text(photoError).font(.caption).foregroundStyle(.red)
+                Label(photoError, systemImage: "exclamationmark.octagon.fill").font(.caption).foregroundStyle(Theme.Palette.danger)
             }
         } header: {
             Text("Verification")

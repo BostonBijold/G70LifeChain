@@ -177,7 +177,7 @@ struct DualCaptureView: View {
         let found = (count ?? 0) >= 1
         return Label(found ? "\(who): face found" : "\(who): no face found. Retake with the face clearly in frame.",
                      systemImage: found ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-            .foregroundStyle(found ? .green : .orange)
+            .foregroundStyle(found ? Theme.Palette.success : Theme.Palette.warning)
     }
 
     private func failure(_ message: String) -> some View {

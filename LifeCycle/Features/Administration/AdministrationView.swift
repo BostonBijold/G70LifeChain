@@ -26,7 +26,7 @@ struct AdministrationView: View {
             List {
                 if let error = administration.error {
                     Section {
-                        Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                        Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.Palette.warning)
                     }
                 }
 

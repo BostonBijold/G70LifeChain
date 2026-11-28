@@ -11,6 +11,12 @@ struct LoginView: View {
         NavigationStack {
             Form {
                 Section {
+                    BrandHeader()
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+
+                Section {
                     TextField("Email", text: $email)
                         .textContentType(.username)
                         .keyboardType(.emailAddress)
@@ -28,24 +34,29 @@ struct LoginView: View {
                     Button {
                         Task { await signIn() }
                     } label: {
-                        HStack {
+                        HStack(spacing: Theme.Space.s) {
+                            if working { ProgressView().tint(Theme.Palette.onBrand) }
                             Text("Sign in")
-                            Spacer()
-                            if working { ProgressView() }
                         }
                     }
+                    .buttonStyle(.brandPrimary)
                     .disabled(working || email.isEmpty || password.isEmpty)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 }
 
                 if let error {
-                    Section { Text(error).foregroundStyle(.red) }
+                    Section {
+                        Label(error, systemImage: "exclamationmark.octagon.fill").foregroundStyle(Theme.Palette.danger)
+                    }
                 }
 
                 Section {
                     LabeledContent("Server", value: model.serverMode.title)
                 }
             }
-            .navigationTitle("LifeCycle")
+            .navigationTitle("Sign in")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { SettingsButton() }
             }

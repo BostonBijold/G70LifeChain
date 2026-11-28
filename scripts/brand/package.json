@@ -1,0 +1,9 @@
+{
+  "name": "lifecycle-brand-tools",
+  "private": true,
+  "type": "module",
+  "description": "Step 0 brand extraction for docs/branding.md",
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

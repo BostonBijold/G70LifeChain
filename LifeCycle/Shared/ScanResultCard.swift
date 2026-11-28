@@ -31,11 +31,12 @@ struct ScanResultCard: View {
     let outcome: ScanOutcome
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        let tint = outcome.success ? Theme.Palette.success : Theme.Palette.danger
+        HStack(alignment: .top, spacing: Theme.Space.m) {
             Image(systemName: outcome.success ? "checkmark.circle.fill" : "xmark.octagon.fill")
                 .font(.largeTitle)
-                .foregroundStyle(outcome.success ? .green : .red)
-            VStack(alignment: .leading, spacing: 4) {
+                .foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: Theme.Space.xs) {
                 Text(outcome.title).font(.title3.bold())
                 if !outcome.detail.isEmpty {
                     Text(outcome.detail).foregroundStyle(.secondary)
@@ -43,9 +44,12 @@ struct ScanResultCard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding()
-        .background((outcome.success ? Color.green : Color.red).opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+        .brandCard(tint: tint)
         .accessibilityElement(children: .combine)
+        // Inside a Form/List the card is the row: no second rounded box around it. A small inset keeps
+        // the card's corners inside the section's larger rounded clip so they are not cut off.
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: Theme.Space.xs, leading: Theme.Space.xs, bottom: Theme.Space.xs, trailing: Theme.Space.xs))
     }
 }
 
@@ -59,17 +63,15 @@ struct ScanButton: View {
         Button(action: action) {
             HStack {
                 if case .working(let message) = phase {
-                    ProgressView().tint(.white)
+                    ProgressView().tint(Theme.Palette.onBrand)
                     Text(message)
                 } else {
                     Image(systemName: "wave.3.right")
                     Text(title)
                 }
             }
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 50)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.brandPrimary)
         .disabled(disabled || phase.isWorking)
     }
 }
