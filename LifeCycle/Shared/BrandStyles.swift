@@ -48,10 +48,15 @@ struct BrandCard: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.card)
         content
             .padding(Theme.Space.l)
-            .background(Theme.Palette.surfaceElevated, in: shape)
-            .background(alignment: .leading) {
-                // A status card carries a thin colored edge in addition to its icon and title.
-                if let tint { tint.frame(width: 4).clipShape(shape) }
+            .background {
+                // Fill and the status edge are clipped together by the card shape,
+                // so the edge follows the rounded corners instead of poking past them.
+                ZStack(alignment: .leading) {
+                    Theme.Palette.surfaceElevated
+                    // A status card carries a thin colored edge in addition to its icon and title.
+                    if let tint { tint.frame(width: 4) }
+                }
+                .clipShape(shape)
             }
             .overlay(shape.strokeBorder((tint ?? Color.secondary).opacity(0.35), lineWidth: 1))
     }

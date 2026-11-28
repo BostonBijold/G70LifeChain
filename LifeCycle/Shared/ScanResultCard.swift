@@ -46,6 +46,10 @@ struct ScanResultCard: View {
         }
         .brandCard(tint: tint)
         .accessibilityElement(children: .combine)
+        // Inside a Form/List the card is the row: no second rounded box around it. A small inset keeps
+        // the card's corners inside the section's larger rounded clip so they are not cut off.
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: Theme.Space.xs, leading: Theme.Space.xs, bottom: Theme.Space.xs, trailing: Theme.Space.xs))
     }
 }
 

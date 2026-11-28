@@ -19,10 +19,10 @@
 
 - Colors: `scripts/brand/make-colorsets.py` writes `Assets.xcassets/AccentColor.colorset` plus `Assets.xcassets/Brand/*.colorset` from `docs/brand-tokens.json`. `project.yml` sets `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor`.
 - `LifeCycle/Shared/Theme.swift`: Space, Radius (card 12, control 4), Palette (every colorset), Typeface (system font; `data` is monospaced).
-- `LifeCycle/Shared/BrandStyles.swift`: `.brandPrimary` / `.brandSecondary` button styles, `.brandCard(tint:)` (SurfaceElevated, hairline, 4 pt status edge), `StatusPill`, `BrandHeader` (logo, "LifeCycle", "by G70", gold rule).
+- `LifeCycle/Shared/BrandStyles.swift`: `.brandPrimary` / `.brandSecondary` button styles, `.brandCard(tint:)` (SurfaceElevated, hairline, 4 pt status edge; fill and edge are clipped together by the card shape so the edge follows the rounded corners), `StatusPill`, `BrandHeader` (logo, "LifeCycle", "by G70", gold rule).
 - Logo: `Assets.xcassets/Brand/G70Logo.imageset`, the unaltered site PNG as @3x. The launch screen uses `LaunchBackground` (`#7A9CC0`, same as the logo field) plus `G70Logo`.
 - `LifeCycleApp.init` configures the nav and tab bar appearance (semibold Dynamic-Type titles, accent selected tab); `.tint(AccentColor)` at the root.
-- `ScanButton` → `.brandPrimary`; `ScanResultCard` → `.brandCard` with StatusSuccess/StatusDanger.
+- `ScanButton` → `.brandPrimary`; `ScanResultCard` → `.brandCard` with StatusSuccess/StatusDanger. In a Form/List the card clears the row background and uses 4 pt row insets, so the section's larger corner clip does not cut its corners.
 - `LoginView`: `BrandHeader` row, full-width brand Sign in button, error as icon + `StatusDanger`, inline title "Sign in".
 - Shipments section headers use `StatusPill` (`StatusDot.color` / `StatusDot.icon`). All former `.green/.orange/.red/.gray` now use status tokens, including `MockBadge` (StatusWarning) and the camera face indicators. Error texts gained icons.
 - On iOS 26 the full-width buttons inside a `Form` row are clipped to the row's capsule shape, so the 4 pt control radius only shows outside forms (e.g. `ScanButton`).
