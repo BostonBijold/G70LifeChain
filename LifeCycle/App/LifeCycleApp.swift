@@ -1,0 +1,47 @@
+import SwiftUI
+
+@main
+struct LifeCycleApp: App {
+    @State private var model = AppModel()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(model)
+                .environment(model.shipments)
+                .environment(model.administration)
+        }
+    }
+}
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        @Bindable var reader = model.tagReader
+        Group {
+            if model.user == nil {
+                LoginView()
+            } else {
+                TabView {
+                    ShipmentsView()
+                        .tabItem { Label("Shipments", systemImage: "shippingbox") }
+                    AdministrationView()
+                        .tabItem { Label("Administer", systemImage: "syringe") }
+                    ActivityView()
+                        .tabItem { Label("Activity", systemImage: "list.bullet.rectangle") }
+                }
+                .task { model.location.requestPermission() }
+            }
+        }
+        .sheet(isPresented: $model.showSettings) {
+            SettingsSheet()
+        }
+        // While Settings is open it presents the manual-entry sheet itself (a view can show only one sheet).
+        .sheet(item: model.showSettings ? .constant(nil) : $reader.manualPrompt,
+               onDismiss: { model.tagReader.cancelManual() }) { prompt in
+            ManualTagEntryView(prompt: prompt)
+        }
+    }
+}
