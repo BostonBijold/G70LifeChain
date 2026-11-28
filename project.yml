@@ -1,4 +1,4 @@
-name: LifeCycle
+name: LifeChain
 options:
   bundleIdPrefix: com.bostonbijold
   deploymentTarget:
@@ -12,15 +12,15 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  LifeCycle:
+  LifeChain:
     type: application
     platform: iOS
     sources:
-      - LifeCycle
+      - LifeChain
     info:
-      path: LifeCycle/Info.plist
+      path: LifeChain/Info.plist
       properties:
-        CFBundleDisplayName: LifeCycle
+        CFBundleDisplayName: LifeChain
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen:
@@ -31,11 +31,11 @@ targets:
           - UIInterfaceOrientationPortrait
         UIRequiredDeviceCapabilities:
           - arm64
-        NFCReaderUsageDescription: LifeCycle reads the NFC tags on boxes and vials to record when they are received and administered.
-        NSLocationWhenInUseUsageDescription: LifeCycle records where each box and vial scan happens.
-        NSCameraUsageDescription: LifeCycle takes photos of the nurse and the patient to record who gave and who received each dose. Photos stay on this phone.
+        NFCReaderUsageDescription: LifeChain reads the NFC tags on boxes and vials to record when they are received and administered.
+        NSLocationWhenInUseUsageDescription: LifeChain records where each box and vial scan happens.
+        NSCameraUsageDescription: LifeChain takes photos of the nurse and the patient to record who gave and who received each dose. Photos stay on this phone.
     entitlements:
-      path: LifeCycle/LifeCycle.entitlements
+      path: LifeChain/LifeChain.entitlements
       properties:
         com.apple.developer.nfc.readersession.formats:
           - TAG
@@ -46,37 +46,37 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
-  LifeCycleTests:
+  LifeChainTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - LifeCycleTests
+      - LifeChainTests
     dependencies:
-      - target: LifeCycle
+      - target: LifeChain
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bostonbijold.g70lifecycle.tests
         GENERATE_INFOPLIST_FILE: YES
-  LifeCycleUITests:
+  LifeChainUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - LifeCycleUITests
+      - LifeChainUITests
     dependencies:
-      - target: LifeCycle
+      - target: LifeChain
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bostonbijold.g70lifecycle.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: LifeCycle
+        TEST_TARGET_NAME: LifeChain
 schemes:
-  LifeCycle:
+  LifeChain:
     build:
       targets:
-        LifeCycle: all
-        LifeCycleTests: [test]
-        LifeCycleUITests: [test]
+        LifeChain: all
+        LifeChainTests: [test]
+        LifeChainUITests: [test]
     test:
       targets:
-        - LifeCycleTests
-        - LifeCycleUITests
+        - LifeChainTests
+        - LifeChainUITests

@@ -9,7 +9,7 @@ import os
 import shutil
 
 TOKENS = "docs/brand-tokens.json"
-CATALOG = "LifeCycle/Assets.xcassets"
+CATALOG = "LifeChain/Assets.xcassets"
 BRAND_DIR = os.path.join(CATALOG, "Brand")
 INFO = {"author": "xcode", "version": 1}
 

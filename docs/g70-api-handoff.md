@@ -1,11 +1,11 @@
-# G70 handoff: LifeCycle API (`/api/lifecycle/*`)
+# G70 handoff: LifeChain API (`/api/lifechain/*`)
 
 **For:** the G70 repo (`~/repos/g70`, Vite + Vercel serverless, MongoDB).
-**From:** the LifeCycle iPhone app (`G70LifeCycle` repo). The app is built and currently runs against an in-app mock server. These routes replace the mock.
+**From:** the LifeChain iPhone app (`G70LifeChain` repo). The app is built and currently runs against an in-app mock server. These routes replace the mock.
 **Goal:** add one serverless function that implements the API below, a seed script, and indexes. **No map UI in this task** (that comes later).
 
 The app's mock server is the reference implementation. When this spec and the mock disagree, the mock wins; tell the app team. Mock source, for reading only:
-`G70LifeCycle/LifeCycle/Core/API/MockLifeCycleAPI*.swift` (rules), `LifeCycle/Core/Models/*.swift` (JSON shapes), `LifeCycleTests/*RulesTests.swift` (expected behavior, one test per rule).
+`G70LifeChain/LifeChain/Core/API/MockLifeChainAPI*.swift` (rules), `LifeChain/Core/Models/*.swift` (JSON shapes), `LifeChainTests/*RulesTests.swift` (expected behavior, one test per rule).
 
 ---
 
@@ -13,11 +13,11 @@ The app's mock server is the reference implementation. When this spec and the mo
 
 | File | Purpose |
 |---|---|
-| `api/lifecycle.js` | **One** function that routes every `/api/lifecycle/*` request (see §3). Keeps G70 at 12 functions, the historical Vercel Hobby cap (currently 11). Confirm the plan's limit. |
-| `api/_lib/lifecycle/*.js` | Helpers: auth, errors, serialization, rules. `_lib` is not deployed as a function. |
+| `api/lifechain.js` | **One** function that routes every `/api/lifechain/*` request (see §3). Keeps G70 at 12 functions, the historical Vercel Hobby cap (currently 11). Confirm the plan's limit. |
+| `api/_lib/lifechain/*.js` | Helpers: auth, errors, serialization, rules. `_lib` is not deployed as a function. |
 | `vercel.json` | One rewrite (§3). |
 | `server/server.js` | Mount the same handler for local `npm run server` (§3). |
-| `scripts/seed-lifecycle.js` | Idempotent seed + index creation (§9). |
+| `scripts/seed-lifechain.js` | Idempotent seed + index creation (§9). |
 
 No new npm dependencies: use `node:crypto` for password hashing and tokens (§4). The repo is ESM (`"type": "module"`), Node 22, `mongodb` v7.
 
@@ -37,7 +37,7 @@ No new npm dependencies: use `node:crypto` for password hashing and tokens (§4)
 ```js
 import connectToDatabase from '../mongodb.js';
 
-export async function lifecycleDbs() {
+export async function lifechainDbs() {
   const { client } = await connectToDatabase();
   return {
     client,
@@ -65,7 +65,7 @@ export async function lifecycleDbs() {
 { "error": { "code": "already_administered", "message": "This vial has already been used. Scan a new vial." } }
 ```
 
-`message` is shown to the nurse as is: plain language, no raw timestamps or internal ids. Existing G70 routes return `{ error: "string" }`; **lifecycle routes must use this object format.**
+`message` is shown to the nurse as is: plain language, no raw timestamps or internal ids. Existing G70 routes return `{ error: "string" }`; **lifechain routes must use this object format.**
 
 | Code | HTTP | Logged as `rejected_scan`? |
 |---|---|---|
@@ -96,21 +96,21 @@ A logged rejection writes one `scan_events` doc with `type: "rejected_scan"`, `r
 Add to `rewrites` (keep the existing one):
 
 ```json
-{ "source": "/api/lifecycle/:path*", "destination": "/api/lifecycle?path=:path*" }
+{ "source": "/api/lifechain/:path*", "destination": "/api/lifechain?path=:path*" }
 ```
 
 Existing headers send `Access-Control-Allow-Methods: GET, OPTIONS` for `/api/*`. That only affects browsers; the iPhone app ignores CORS. Leave it unless a browser client needs to POST.
 
-### `api/lifecycle.js`
+### `api/lifechain.js`
 
 ```js
-import { lifecycleDbs } from './_lib/lifecycle/db.js';
-import { sendError, ApiError } from './_lib/lifecycle/errors.js';
-import { requireUser } from './_lib/lifecycle/auth.js';
-import * as auth from './_lib/lifecycle/routes/auth.js';
-import * as shipments from './_lib/lifecycle/routes/shipments.js';
-import * as administration from './_lib/lifecycle/routes/administration.js';
-import * as shared from './_lib/lifecycle/routes/shared.js';
+import { lifechainDbs } from './_lib/lifechain/db.js';
+import { sendError, ApiError } from './_lib/lifechain/errors.js';
+import { requireUser } from './_lib/lifechain/auth.js';
+import * as auth from './_lib/lifechain/routes/auth.js';
+import * as shipments from './_lib/lifechain/routes/shipments.js';
+import * as administration from './_lib/lifechain/routes/administration.js';
+import * as shared from './_lib/lifechain/routes/shared.js';
 
 // [method, pattern, handler, needsAuth]
 const ROUTES = [
@@ -132,7 +132,7 @@ function routePath(req) {
   const q = req.query?.path;
   if (q) return [q].flat().join('/').replace(/^\/+|\/+$/g, '');
   const pathname = new URL(req.url, 'http://local').pathname;
-  return pathname.replace(/^\/api\/lifecycle\/?/, '').replace(/\/+$/, '');
+  return pathname.replace(/^\/api\/lifechain\/?/, '').replace(/\/+$/, '');
 }
 
 export default async function handler(req, res) {
@@ -144,7 +144,7 @@ export default async function handler(req, res) {
     if (byPath.length === 0) throw new ApiError('invalid_request', 404, 'Unknown route.');
     const match = byPath.find((r) => r.m === req.method);
     if (!match) throw new ApiError('invalid_request', 405, 'Method not allowed.');
-    const dbs = await lifecycleDbs();
+    const dbs = await lifechainDbs();
     const user = match.needsAuth ? await requireUser(req, dbs) : null;
     const result = await match.fn({ req, dbs, user, params: match.args.slice(1) });
     res.status(200).json(result);
@@ -159,8 +159,8 @@ export default async function handler(req, res) {
 ### `server/server.js` (local dev)
 
 ```js
-const lifecycle = (await import('../api/lifecycle.js')).default;
-app.all(/^\/api\/lifecycle\/.*/, (req, res) => lifecycle(req, res));
+const lifechain = (await import('../api/lifechain.js')).default;
+app.all(/^\/api\/lifechain\/.*/, (req, res) => lifechain(req, res));
 ```
 
 The handler parses the path from `req.url` when there is no `?path=`.
@@ -441,7 +441,7 @@ Multi-tenancy: add `orgId: "org_demo"` to every document now (single org), so a 
 
 ---
 
-## 9. Seed (`scripts/seed-lifecycle.js`)
+## 9. Seed (`scripts/seed-lifechain.js`)
 
 Must be idempotent: upsert by `_id`, and create the indexes. Add a `--reset` flag that drops both databases first (demo only). Times are relative to when the seed runs. Mark every seeded doc `meta: { demo: true }`.
 
@@ -522,7 +522,7 @@ Run against `vercel dev` or a preview deployment. `T` is the token from login. U
 
 10. **Events:** newest first. For box E, reading down: `box_received`, the `already_shipped` rejection from step 4, `box_shipped`, then the `box_not_in_transit` rejection from step 3 (it happened before the box shipped).
 11. **Map:** no auth needed; no `patientId`, `userId`, `tagUid` or names anywhere in the JSON; coordinates rounded to 2 decimals.
-12. **From the app:** Settings → Server → Live, URL `https://<g70-host>/api/lifecycle`. Sign in, then run the demo:
+12. **From the app:** Settings → Server → Live, URL `https://<g70-host>/api/lifechain`. Sign in, then run the demo:
     - ship Box E;
     - receive it;
     - add a patient;
@@ -531,7 +531,7 @@ Run against `vercel dev` or a preview deployment. `T` is the token from login. U
 
 ## 11. Out of scope here
 
-- **Map:** the overlay UI (`LifeCycleLayerML.jsx`, `LifeCyclePanel.jsx`, HUD toggle).
+- **Map:** the overlay UI (`LifeChainLayerML.jsx`, `LifeChainPanel.jsx`, HUD toggle).
 - **Admin:** user management and roles beyond `nurse`.
 - **Orders and tags:** creating orders and provisioning tags (the seed does this).
 - **Pack step:** linking vials to boxes by scanning.
