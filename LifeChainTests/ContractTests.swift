@@ -21,9 +21,21 @@ final class ContractTests: XCTestCase {
         XCTAssertEqual(json, #"{"boxUid":"04a1b2c3d4e501","clientAt":"2026-11-27T16:13:59.412Z","clientEventId":"6F1C","gps":{"accuracyM":12,"lat":6.5244,"lng":3.3792}}"#)
     }
 
+    func testDecodesLoginUserClinic() throws {
+        let json = #"{"token":"t","user":{"id":"user_nurse","name":"Demo Nurse","email":"nurse@demo.test","role":"nurse","clinic":{"name":"Yanawaki Primary Health Center","city":"Kano","country":"Nigeria"}}}"#
+        let res = try JSONCoding.decoder().decode(LoginResponse.self, from: Data(json.utf8))
+        XCTAssertEqual(res.user.clinic?.name, "Yanawaki Primary Health Center")
+        XCTAssertEqual(res.user.clinic?.location, "Kano, Nigeria")
+
+        // A user without a clinic (null from the server, or absent in a session saved by an older build).
+        for user in [#"{"id":"u","name":"n","email":"e","role":"nurse","clinic":null}"#, #"{"id":"u","name":"n","email":"e","role":"nurse"}"#] {
+            XCTAssertNil(try JSONCoding.decoder().decode(User.self, from: Data(user.utf8)).clinic)
+        }
+    }
+
     func testAdministerRequestBodyWithoutGPS() throws {
         let req = AdministerRequest(clientEventId: "x", clientAt: JSONCoding.parseDate("2026-11-27T16:13:59.412Z")!,
-                                    vialUid: "04aa0000000101", patientId: "pat_demo1", serviceCode: "covid19-vaccine", gps: nil)
+                                    vialUid: "04aa0000000101", patientId: "pat_demo1", serviceCode: "hiv-treatment", gps: nil)
         let obj = try JSONSerialization.jsonObject(with: JSONCoding.encoder().encode(req)) as! [String: Any]
         XCTAssertEqual(Set(obj.keys), ["clientEventId", "clientAt", "vialUid", "patientId", "serviceCode"])
     }

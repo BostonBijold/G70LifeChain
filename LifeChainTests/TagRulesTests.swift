@@ -50,7 +50,7 @@ final class TagRulesTests: MockServerTestCase {
         let r = try await addVial("box_c", "aabbcc02")
         XCTAssertEqual(r.vial.status, .received)
         XCTAssertEqual(r.vial.lotNumber, "LOT-DEMO-003")
-        XCTAssertEqual(r.vial.productCode, VaccineCatalog.covid19)
+        XCTAssertEqual(r.vial.productCode, VaccineCatalog.hivTreatment)
         XCTAssertEqual(r.box.vialCounts.received, 4)
         _ = try await administer("aabbcc02")
     }
@@ -66,7 +66,7 @@ final class TagRulesTests: MockServerTestCase {
 
     func testDoseTagInFluBoxIsFlu() async throws {
         let r = try await addVial("box_d", "aabbcc02")
-        XCTAssertEqual(r.vial.productCode, VaccineCatalog.influenza)
+        XCTAssertEqual(r.vial.productCode, VaccineCatalog.polio)
     }
 
     func testDoseTagRetryIsReplayedAndCountsOnce() async throws {

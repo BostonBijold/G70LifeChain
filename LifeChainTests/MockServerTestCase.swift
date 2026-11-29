@@ -33,10 +33,10 @@ class MockServerTestCase: XCTestCase {
     }
 
     let patientAda = "pat_demo1"
-    let fluVial1 = "04aa0000000401"
+    let polioVial1 = "04aa0000000401"
 
     func administer(_ uid: String, id: String = UUID().uuidString, patient: String = "pat_demo1",
-                    vaccine: String = VaccineCatalog.covid19) async throws -> AdministerResponse {
+                    vaccine: String = VaccineCatalog.hivTreatment) async throws -> AdministerResponse {
         try await api.administer(AdministerRequest(clientEventId: id, clientAt: Date(), vialUid: uid, patientId: patient,
                                                    serviceCode: vaccine, gps: nil), token: token)
     }

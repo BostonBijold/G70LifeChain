@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Inventory tab: what has been delivered to the clinic and can be used, by vaccine — "COVID-19 vaccine · 1,000 doses".
+/// Inventory tab: what has been delivered to the clinic and can be used, by product — "HIV/AIDS treatment · 3,200 doses".
 /// Only received shipments count; boxes still ordered or in transit are on the Shipments tab.
 struct InventoryView: View {
     @Environment(AppModel.self) private var model

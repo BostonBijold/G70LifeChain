@@ -137,7 +137,7 @@ Every rejection of a scan (`unknown_tag` through `wrong_product`) also writes a 
 
 // Vial
 { "id": "vial_a1", "tagUid": "04aa0000000101", "boxId": "box_a",
-  "productCode": "covid19-vaccine", "lotNumber": "LOT-DEMO-001", "expiresOn": "2027-06-30",
+  "productCode": "hiv-treatment", "lotNumber": "LOT-DEMO-001", "expiresOn": "2027-06-30",
   "status": "received",                    // ordered | in_transit | received | administered | void (follows its box until administered)
   "administeredAt": null, "administeredByUserId": null, "administrationId": null }
 
@@ -194,9 +194,10 @@ Vaccine catalog (app config `VaccineCatalog`; the server validates `serviceCode`
 
 | `serviceCode` | Name |
 |---|---|
-| `covid19-vaccine` | COVID-19 vaccine |
-| `influenza-vaccine` | Influenza vaccine |
-| `hepb-vaccine` | Hepatitis B vaccine |
+| `polio-vaccine` | Polio vaccine |
+| `hiv-treatment` | HIV/AIDS treatment |
+| `tb-treatment` | Tuberculosis treatment |
+| `malaria-treatment` | Malaria treatment |
 
 ```jsonc
 // Patient (fictional only in the MVP)
@@ -225,14 +226,14 @@ Names are trimmed, 1 to 50 characters; age 0 to 130; sex one of the three values
 Request
 ```json
 { "clientEventId": "...", "clientAt": "...", "vialUid": "04aa0000000101",
-  "patientId": "pat_demo1", "serviceCode": "covid19-vaccine", "gps": { ... } }
+  "patientId": "pat_demo1", "serviceCode": "hiv-treatment", "gps": { ... } }
 ```
 `serviceCode` is the vaccine the nurse selected.
 → `200 { "vial": Vial, "administration": Administration, "event": ScanEvent, "replayed": false }`
 ```jsonc
 // Administration
 { "id": "adm_...", "vialId": "vial_a1", "vialTagUid": "04aa0000000101",
-  "patientId": "pat_demo1", "serviceCode": "covid19-vaccine", "nurseUserId": "user_nurse",
+  "patientId": "pat_demo1", "serviceCode": "hiv-treatment", "nurseUserId": "user_nurse",
   "administeredAt": "...", "gps": { ... } }
 ```
 Checks, in order: `serviceCode` in the catalog (else 400) → patient exists (else `unknown_patient`, not logged) → tag known → is a vial → not `void` → not `administered` → status `received` → `productCode` = `serviceCode` (else `wrong_product`) → not expired. Effect: vial → `administered`, one `administrations` row, one `vial_administered` event.
@@ -241,7 +242,7 @@ Checks, in order: `serviceCode` in the catalog (else 400) → patient exists (el
 
 #### `GET /api/lifechain/stock`
 → `200 { "products": [{ "productCode", "name", "onHand", "administered", "expired", "lots": [{ "lotNumber", "expiresOn", "onHand" }] }], "generatedAt" }`
-Medication delivered to the clinic, by product, for the Inventory tab ("COVID-19 vaccine · 1,000 doses"). Counts vials from received boxes only (`received` or `administered`); ordered and in-transit stock is not included, void vials are not counted. `onHand` = received and not expired; `expired` = received and past `expiresOn`; `lots` lists lots with doses on hand, soonest expiry first. Products sorted by name.
+Medication delivered to the clinic, by product, for the Inventory tab ("HIV/AIDS treatment · 3,200 doses"). Counts vials from received boxes only (`received` or `administered`); ordered and in-transit stock is not included, void vials are not counted. `onHand` = received and not expired; `expired` = received and past `expiresOn`; `lots` lists lots with doses on hand, soonest expiry first. Products sorted by name.
 
 #### `GET /api/lifechain/events?limit=50`
 → `200 { "events": [ScanEvent] }`, newest first, max 200. Ties on `at` are broken by insertion order, newest first (sort `{ at: -1, _id: -1 }`), so events written in the same millisecond keep their order.
@@ -290,11 +291,11 @@ Demo geography (real cities, demo data): supplier in **Lagos, Nigeria** (Box D f
 - **Box E** `04a1b2c3d4e505`, **ordered**, at supplier in Lagos, 5 vials `04aa0000000501`…`04aa0000000505`. Receiving it is refused (`box_not_in_transit`) until it is shipped.
 - **Box A** `04a1b2c3d4e501`, in transit, last seen in Abuja, 6 vials `04aa0000000101`…`04aa0000000106`.
 - **Box B** `04a1b2c3d4e502`, in transit, last seen in Kaduna, 4 vials `04aa0000000201`…`04aa0000000204`; vial `…0204` is expired (`2026-01-31`).
-- **Box C** `04a1b2c3d4e503`, already received, 3 COVID-19 vials `04aa0000000301`…`04aa0000000303`, ready to administer.
-- **Box D (flu)** `04a1b2c3d4e504`, already received, 3 influenza vials `04aa0000000401`…`04aa0000000403`.
+- **Box C** `04a1b2c3d4e503`, already received, 3 HIV/AIDS treatment vials `04aa0000000301`…`04aa0000000303`, ready to administer.
+- **Box D (polio)** `04a1b2c3d4e504`, already received, 3 polio vials `04aa0000000401`…`04aa0000000403`.
 - **Patients** (fictional): Ada Okafor 34 F (`pat_demo1`), Tomas Reyes 61 M (`pat_demo2`), Mei Chen 8 F (`pat_demo3`).
 
-Demo script: ship Box E (moves to In transit), ship it again (rejected `already_shipped`), receive Box E (moves to Received). Add a new patient, select COVID-19, scan a Box C vial (administered), scan it again (rejected `already_administered`), scan a Box D flu vial with COVID-19 selected (rejected `wrong_product`), then select Influenza and scan it again (administered). Receive Box A, scan a Box B vial before receiving Box B (rejected `vial_not_received`), receive Box B, scan `…0204` (rejected `expired`).
+Demo script: ship Box E (moves to In transit), ship it again (rejected `already_shipped`), receive Box E (moves to Received). Add a new patient, select HIV/AIDS treatment, scan a Box C vial (administered), scan it again (rejected `already_administered`), scan a Box D polio vial with HIV/AIDS treatment selected (rejected `wrong_product`), then select Polio vaccine and scan it again (administered). Receive Box A, scan a Box B vial before receiving Box B (rejected `vial_not_received`), receive Box B, scan `…0204` (rejected `expired`).
 
 ## Photo verification at administration (BUILT: photos stored on the phone only)
 

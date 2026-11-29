@@ -52,17 +52,10 @@ struct RootView: View {
             if model.user == nil {
                 LoginView()
             } else {
-                TabView {
-                    ShipmentsView()
-                        .tabItem { Label("Shipments", systemImage: "shippingbox") }
-                    AdministrationView()
-                        .tabItem { Label("Administer", systemImage: "syringe") }
-                    InventoryView()
-                        .tabItem { Label("Inventory", systemImage: "cross.vial") }
-                    ActivityView()
-                        .tabItem { Label("Activity", systemImage: "list.bullet.rectangle") }
+                VStack(spacing: 0) {
+                    if let clinic = model.user?.clinic { ClinicHeader(clinic: clinic) }
+                    tabs
                 }
-                .task { model.location.requestPermission() }
             }
         }
         .sheet(isPresented: $model.showSettings) {
@@ -73,5 +66,19 @@ struct RootView: View {
                onDismiss: { model.tagReader.cancelManual() }) { prompt in
             ManualTagEntryView(prompt: prompt)
         }
+    }
+
+    private var tabs: some View {
+        TabView {
+            ShipmentsView()
+                .tabItem { Label("Shipments", systemImage: "shippingbox") }
+            AdministrationView()
+                .tabItem { Label("Administer", systemImage: "syringe") }
+            InventoryView()
+                .tabItem { Label("Inventory", systemImage: "cross.vial") }
+            ActivityView()
+                .tabItem { Label("Activity", systemImage: "list.bullet.rectangle") }
+        }
+        .task { model.location.requestPermission() }
     }
 }

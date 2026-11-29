@@ -104,7 +104,7 @@ struct PatientRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 if patient.administrationCount == 0 {
-                    Text("No vaccines yet").font(.caption).foregroundStyle(.secondary)
+                    Text("No aid given yet").font(.caption).foregroundStyle(.secondary)
                 } else {
                     Text("\(patient.administrationCount) given").font(.caption)
                     if let last = patient.lastAdministeredAt {

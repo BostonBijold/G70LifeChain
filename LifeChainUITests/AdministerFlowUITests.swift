@@ -13,6 +13,17 @@ final class AdministerFlowUITests: XCTestCase {
         app.launch()
     }
 
+    func testClinicHeaderShowsSignedInUsersClinic() {
+        app.buttons["Sign in"].tap()
+        let header = app.descendants(matching: .any)["clinicHeader"]
+        XCTAssertTrue(header.waitForExistence(timeout: 5), "clinic header shown after sign-in")
+        XCTAssertTrue(header.label.contains("Yanawaki Primary Health Center"), header.label)
+        snapshot("0-clinic-header")
+        app.tabBars.buttons["Administer"].tap()
+        XCTAssertTrue(header.exists, "header stays on every tab")
+        snapshot("0b-clinic-header-administer")
+    }
+
     func testNewPatientThenAdminister() {
         app.buttons["Sign in"].tap()
         app.tabBars.buttons["Administer"].tap()
@@ -38,7 +49,7 @@ final class AdministerFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Lina Adams"].waitForExistence(timeout: 5), "opens the new patient")
         XCTAssertTrue(app.buttons["Retake patient photo"].exists, "intake photo became the patient's reference photo")
-        app.buttons["COVID-19 vaccine"].firstMatch.tap()
+        app.buttons["HIV/AIDS treatment"].firstMatch.tap()
 
         // Scanning is blocked until nurse and patient are verified with the dual photo.
         XCTAssertFalse(app.buttons["Scan vial to administer"].isEnabled, "scan needs verification first")

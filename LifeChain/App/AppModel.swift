@@ -60,7 +60,12 @@ final class AppModel {
         static let forceManual = "forceManualEntry"
         static let user = "sessionUser"
         static let token = "sessionToken"
+        static let sessionVersion = "sessionVersion"
     }
+
+    /// Bumped when the saved `User` gains data only login returns. An older saved session is dropped, so the
+    /// person signs in once more. 2: `clinic`, for the header.
+    private static let sessionVersion = 2
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -72,6 +77,10 @@ final class AppModel {
             photos.clearAll()
             serverMode = .mock
             forceManualEntry = true
+            keychain.delete(Keys.token)
+            defaults.removeObject(forKey: Keys.user)
+        }
+        if defaults.integer(forKey: Keys.sessionVersion) < Self.sessionVersion {
             keychain.delete(Keys.token)
             defaults.removeObject(forKey: Keys.user)
         }
@@ -110,6 +119,7 @@ final class AppModel {
         user = response.user
         keychain.write(Keys.token, response.token)
         defaults.set(try? JSONCoding.encoder().encode(response.user), forKey: Keys.user)
+        defaults.set(Self.sessionVersion, forKey: Keys.sessionVersion)
         location.requestPermission()
     }
 

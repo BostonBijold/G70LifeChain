@@ -55,6 +55,7 @@ All documents carry `orgId: "org_demo"` (single organization for now). Seeded do
 | `email` | string | lowercase, unique | 🔒 |
 | `name` | string | "Demo Nurse" | 🔒 |
 | `role` | string | `nurse` (only role so far) | 🔒 |
+| `clinic` | object \| absent | `{ name, city, country }`: where the user works, e.g. Yanawaki Primary Health Center, Kano, Nigeria. Returned by login; shown in the app's header | 🔒 |
 | `passwordHash` | string | `scrypt$<salt>$<hash>` | ⛔ |
 
 Users are added with `npm run lifechain:add-user` in G70.
@@ -64,7 +65,7 @@ Users are added with `npm run lifechain:add-user` in G70.
 | Field | Type | Notes | Visibility |
 |---|---|---|---|
 | `_id` | string | `box_a`…`box_e`, or `box_<8 hex>` | 🌍 |
-| `label` | string | "Box A", "Box D (flu)" | 🌍 |
+| `label` | string | "Box A", "Box D (polio)" | 🌍 |
 | `tagUid` | string | NFC sticker ID, lowercase hex, unique | 🔒 |
 | `status` | enum | `ordered` → `in_transit` → `received` | 🌍 |
 | `origin` | Place | supplier the order ships from | 🌍 (coordinates rounded) |
@@ -89,7 +90,7 @@ Any field can be null. City and country come from the phone's reverse geocoding 
 | `_id` | string | `vial_a1`… | 🔒 |
 | `tagUid` | string | NFC sticker ID, unique | 🔒 |
 | `boxId` | string | → `boxes._id` (the link between a vial and its box) | 🔒 (used for counts) |
-| `productCode` | enum | `covid19-vaccine`, `influenza-vaccine`, `hepb-vaccine` | 🔒 (not in the feed today; see §8) |
+| `productCode` | enum | `polio-vaccine`, `hiv-treatment`, `tb-treatment`, `malaria-treatment` | 🔒 (not in the feed today; see §8) |
 | `lotNumber` | string | `LOT-DEMO-001` | 🔒 |
 | `expiresOn` | string | `YYYY-MM-DD`; expired = before today (UTC) | 🔒 |
 | `status` | enum | `ordered`, `in_transit`, `received` (follow the box), `administered`, `void` | 🌍 as counts only |
@@ -263,8 +264,8 @@ The feed is enough for a first overlay. These would help at scale or for richer 
 | Addition | Why | Shape (suggestion) |
 |---|---|---|
 | `summary` counts | avoid summing on the client; correct beyond the 200-event limit | `{ boxes: { ordered, inTransit, received }, vials: { ordered, inTransit, received, administered }, doses24h, refusals24h }` |
-| Doses by place | the events list stops at 200; a map needs totals | `dosesByPlace: [{ city, country, lat, lng, count, byProduct: { "covid19-vaccine": n } }]` (aggregate `vial_administered` by the box's `lastLocation`) |
-| Product per box | color stock by vaccine | `boxes[].products: ["covid19-vaccine"]` (distinct `vials.productCode`) |
+| Doses by place | the events list stops at 200; a map needs totals | `dosesByPlace: [{ city, country, lat, lng, count, byProduct: { "hiv-treatment": n } }]` (aggregate `vial_administered` by the box's `lastLocation`) |
+| Product per box | color stock by product | `boxes[].products: ["hiv-treatment"]` (distinct `vials.productCode`) |
 | Expiring soon | stock at risk | `boxes[].expiringWithin30d: n` (counts only, no lots) |
 | Time window | timeline queries | `GET map?since=<ISO>&until=<ISO>` on `events` |
 
@@ -287,7 +288,7 @@ Keep the rule: counts, places and times only. No tag IDs, user IDs, patient data
 | Box status | `ordered`, `in_transit`, `received` |
 | Vial status | `ordered`, `in_transit`, `received`, `administered`, `void` |
 | Event types | `box_ordered` (reserved), `box_shipped`, `box_received`, `vial_administered`, `rejected_scan` |
-| Vaccines (`productCode` / `serviceCode`) | `covid19-vaccine` (COVID-19 vaccine), `influenza-vaccine` (Influenza vaccine), `hepb-vaccine` (Hepatitis B vaccine) |
+| Aid products (`productCode` / `serviceCode`) | `polio-vaccine` (Polio vaccine), `hiv-treatment` (HIV/AIDS treatment), `tb-treatment` (Tuberculosis treatment), `malaria-treatment` (Malaria treatment) |
 | Sex | `female`, `male`, `other` |
 | IDs | `user_…`, `box_…`, `vial_…`, `pat_…`, `adm_…` (strings); `scan_events._id` is an ObjectId |
 | Dates | ISO 8601 UTC with milliseconds; `expiresOn` is `YYYY-MM-DD` |
@@ -296,11 +297,11 @@ Keep the rule: counts, places and times only. No tag IDs, user IDs, patient data
 
 **Demo data** (`npm run seed:lifechain -- --reset` in G70):
 
-The demo matches the journey story on the G70 map (`src/data/lifechainStages.json`): one cold box of 1,000 COVID-19 doses, ordered from a US supplier (Baltimore) for Yanawaki Primary Health Center in Kano Municipal (from GRID3), shipped and last scanned at Lagos port. `--reset` clears boxes, vials, scan events, patients and administrations, never users.
+The demo matches the journey story on the G70 map (`src/data/lifechainStages.json`): one box of 3,200 bottles of HIV/AIDS treatment, ordered from Gilead Sciences (Foster City, US) for Yanawaki Primary Health Center in Kano Municipal (from GRID3), shipped and last scanned at Lagos Port Complex. Clinic stock and restocks cover the rest of the aid catalog (polio vaccine, tuberculosis and malaria treatment). `--reset` clears boxes, vials, scan events, patients and administrations, never users.
 
 | Box | Status | Origin → destination | Now in | Vials |
 |---|---|---|---|---|
-| Cold box · 1,000 doses (`box_a`, tag `04a1b2c3d4e501`) | in_transit | Baltimore → Kano clinic | Lagos port | 1,000 COVID-19, lot `LOT-DEMO-001`, expire 2027-06-30 |
+| HIV/AIDS treatment · 3,200 bottles (`box_a`, tag `04a1b2c3d4e501`) | in_transit | Foster City → Kano clinic | Lagos Port Complex | 3,200 HIV/AIDS treatment, lot `LOT-HIV-001`, expire 2027-06-30 |
 
 Vial tags: the first 21 reuse the earlier demo's tags (`04aa0000000101` … `04aa0000000505`), so existing stickers still scan; the rest are `04ab` + 10 hex digits.
 

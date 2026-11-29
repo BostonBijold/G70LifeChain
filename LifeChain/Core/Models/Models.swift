@@ -64,6 +64,21 @@ struct User: Codable, Sendable, Equatable {
     let name: String
     let email: String
     let role: String
+    /// Where this person works. Nil for users without one, and for sessions saved before the field existed.
+    var clinic: Clinic? = nil
+}
+
+/// The clinic a user works at, shown in the app's header.
+struct Clinic: Codable, Sendable, Equatable {
+    let name: String
+    let city: String?
+    let country: String?
+
+    /// "Kano, Nigeria", or nil when neither is known.
+    var location: String? {
+        let parts = [city, country].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
 }
 
 struct VialCounts: Codable, Sendable, Equatable {

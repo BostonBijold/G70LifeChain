@@ -29,7 +29,7 @@ extension MockLifeChainAPI {
         }
         if let used = tagInUse(uid) { throw used }
         guard let template = state.vials.filter({ $0.boxId == box.id }).min(by: { $0.id < $1.id }) else {
-            throw fail(.invalidRequest, "This shipment has no doses to copy the vaccine, lot and expiry from.")
+            throw fail(.invalidRequest, "This shipment has no doses to copy the product, lot and expiry from.")
         }
         let status: VialStatus = switch box.status {
         case .ordered: .ordered

@@ -59,16 +59,16 @@ struct PatientAdministerView: View {
             }
 
             Section {
-                Picker("Vaccine", selection: $vaccine) {
+                Picker("Aid", selection: $vaccine) {
                     ForEach(VaccineCatalog.all) { Text($0.name).tag(Optional($0)) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
                 .disabled(locked)
             } header: {
-                Text("Vaccine")
+                Text("Aid")
             } footer: {
-                Text(vaccine == nil ? "Select the vaccine to give. The scanned vial must contain it." : "The scanned vial must contain the selected vaccine.")
+                Text(vaccine == nil ? "Select the aid to give. The scanned sticker must be on it." : "The scanned sticker must be on the selected aid.")
             }
 
             if !succeeded {
@@ -117,7 +117,7 @@ struct PatientAdministerView: View {
                 if let loadError {
                     Label(loadError, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.Palette.warning)
                 } else if let detail, detail.administrations.isEmpty {
-                    Text("No vaccines given yet").foregroundStyle(.secondary)
+                    Text("No aid given yet").foregroundStyle(.secondary)
                 } else if detail == nil {
                     ProgressView()
                 }
@@ -239,7 +239,7 @@ struct PatientAdministerView: View {
         guard let vaccine, let verification else { return }
         phase = .working("Waiting for tag…")
         do {
-            let uid = try await model.readTag(prompt: "Hold the phone near the \(vaccine.name) vial sticker.", purpose: .administerVial)
+            let uid = try await model.readTag(prompt: "Hold the phone near the \(vaccine.name) sticker.", purpose: .administerVial)
             phase = .working("Recording…")
             pending = try await administration.makeRequest(vialUid: uid, patientId: patientId, vaccine: vaccine)
             pendingVerificationId = verification.id

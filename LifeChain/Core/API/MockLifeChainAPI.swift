@@ -107,7 +107,7 @@ actor MockLifeChainAPI: AuthAPI, ActivityAPI {
             let vials = state.vials.filter { $0.boxId == box.id }.sorted { $0.tagUid < $1.tagUid }
             for (n, vial) in vials.enumerated() {
                 let note = isExpired(vial) ? ", expired" : ""
-                let product = vial.productCode == VaccineCatalog.covid19 ? "" : ", \(VaccineCatalog.name(for: vial.productCode))"
+                let product = vial.productCode == VaccineCatalog.hivTreatment ? "" : ", \(VaccineCatalog.name(for: vial.productCode))"
                 tags.append(DemoTag(label: "\(box.label) vial \(n + 1) (\(vial.status.rawValue)\(note)\(product))", uid: vial.tagUid,
                                     kind: .vial, usable: vial.status == .received && !isExpired(vial)))
             }
@@ -138,7 +138,7 @@ actor MockLifeChainAPI: AuthAPI, ActivityAPI {
                       lastLocationAt: nil, shippedAt: now(), receivedAt: nil, receivedByUserId: nil)
         state.boxes.append(box)
         for uid in vialUids {
-            state.vials.append(Vial(id: Self.newId("vial"), tagUid: uid, boxId: boxId, productCode: VaccineCatalog.covid19,
+            state.vials.append(Vial(id: Self.newId("vial"), tagUid: uid, boxId: boxId, productCode: VaccineCatalog.hivTreatment,
                                     lotNumber: "LOT-REAL-TAGS", expiresOn: "2027-12-31", status: .inTransit,
                                     administeredAt: nil, administeredByUserId: nil, administrationId: nil))
         }
@@ -221,7 +221,8 @@ actor MockLifeChainAPI: AuthAPI, ActivityAPI {
     // MARK: - Seed (mirror this in the G70 seed script)
 
     static func seed(now: Date) -> State {
-        let nurse = User(id: "user_nurse", name: "Demo Nurse", email: "nurse@demo.test", role: "nurse")
+        let nurse = User(id: "user_nurse", name: "Demo Nurse", email: "nurse@demo.test", role: "nurse",
+                         clinic: Clinic(name: "Yanawaki Primary Health Center", city: "Kano", country: "Nigeria"))
         let hour: TimeInterval = 3600
 
         // Demo geography (real cities, demo data): supplier in Lagos, clinic in Kano.
@@ -242,7 +243,7 @@ actor MockLifeChainAPI: AuthAPI, ActivityAPI {
                 receivedByUserId: status == .received ? nurse.id : nil)
         }
         func vials(_ boxId: String, _ group: Int, count: Int, status: VialStatus, expiredLast: Bool = false,
-                   product: String = VaccineCatalog.covid19) -> [Vial] {
+                   product: String = VaccineCatalog.hivTreatment) -> [Vial] {
             (1...count).map { n in
                 Vial(id: "vial_\(boxId.suffix(1))\(n)", tagUid: String(format: "04aa00000%03d%02d", group, n), boxId: boxId,
                      productCode: product, lotNumber: "LOT-DEMO-00\(group)",
@@ -261,13 +262,13 @@ actor MockLifeChainAPI: AuthAPI, ActivityAPI {
                 box("box_a", "Box A", "04a1b2c3d4e501", .inTransit, from: lagos, at: abuja, lastSeen: 3 * hour),
                 box("box_b", "Box B", "04a1b2c3d4e502", .inTransit, from: lagos, at: kaduna, lastSeen: 1 * hour),
                 box("box_c", "Box C", "04a1b2c3d4e503", .received, from: lagos, at: kano, lastSeen: 2 * hour),
-                box("box_d", "Box D (flu)", "04a1b2c3d4e504", .received, from: accra, at: kano, lastSeen: 5 * hour),
+                box("box_d", "Box D (polio)", "04a1b2c3d4e504", .received, from: accra, at: kano, lastSeen: 5 * hour),
                 box("box_e", "Box E", "04a1b2c3d4e505", .ordered, from: lagos, at: lagos, lastSeen: 48 * hour),
             ],
             vials: vials("box_a", 1, count: 6, status: .inTransit)
                 + vials("box_b", 2, count: 4, status: .inTransit, expiredLast: true)
                 + vials("box_c", 3, count: 3, status: .received)
-                + vials("box_d", 4, count: 3, status: .received, product: VaccineCatalog.influenza)
+                + vials("box_d", 4, count: 3, status: .received, product: VaccineCatalog.polio)
                 + vials("box_e", 5, count: 5, status: .ordered),
             patients: [
                 patient("pat_demo1", "Ada", "Okafor", 34, .female),

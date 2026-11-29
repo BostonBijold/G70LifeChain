@@ -71,11 +71,11 @@ final class LiveAPITests: XCTestCase {
             AdministerRequest(clientEventId: UUID().uuidString, clientAt: Date(), vialUid: uid, patientId: patient.id,
                               serviceCode: vaccine, gps: nil)
         }
-        let given = try await api.administer(administer("04aa0000000501", VaccineCatalog.covid19), token: token)
+        let given = try await api.administer(administer("04aa0000000501", VaccineCatalog.hivTreatment), token: token)
         XCTAssertEqual(given.vial.status, .administered)
         XCTAssertEqual(given.administration.patientId, patient.id)
-        await expect(.alreadyAdministered) { try await self.api.administer(administer("04aa0000000501", VaccineCatalog.covid19), token: self.token) }
-        await expect(.wrongProduct) { try await self.api.administer(administer("04aa0000000401", VaccineCatalog.covid19), token: self.token) }
+        await expect(.alreadyAdministered) { try await self.api.administer(administer("04aa0000000501", VaccineCatalog.hivTreatment), token: self.token) }
+        await expect(.wrongProduct) { try await self.api.administer(administer("04aa0000000401", VaccineCatalog.hivTreatment), token: self.token) }
 
         let detail = try await api.patientDetail(id: patient.id, token: token)
         XCTAssertEqual(detail.administrations.count, 1)

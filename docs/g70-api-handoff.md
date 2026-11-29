@@ -246,7 +246,7 @@ export function verifyPassword(pw, stored) {
 
 // Vial
 { "id": "vial_a1", "tagUid": "04aa0000000101", "boxId": "box_a",
-  "productCode": "covid19-vaccine", "lotNumber": "LOT-DEMO-001", "expiresOn": "2027-06-30",
+  "productCode": "hiv-treatment", "lotNumber": "LOT-DEMO-001", "expiresOn": "2027-06-30",
   "status": "in_transit",                       // ordered | in_transit | received | administered | void
   "administeredAt": null, "administeredByUserId": null, "administrationId": null }
 
@@ -256,7 +256,7 @@ export function verifyPassword(pw, stored) {
 
 // Administration
 { "id": "adm_…", "vialId": "vial_c1", "vialTagUid": "04aa0000000301", "patientId": "pat_demo1",
-  "serviceCode": "covid19-vaccine", "nurseUserId": "user_nurse", "administeredAt": "…", "gps": GPS|null }
+  "serviceCode": "hiv-treatment", "nurseUserId": "user_nurse", "administeredAt": "…", "gps": GPS|null }
 
 // ScanEvent
 { "id": "<ObjectId hex>", "type": "box_shipped",
@@ -269,9 +269,10 @@ export function verifyPassword(pw, stored) {
 
 | code | name |
 |---|---|
-| `covid19-vaccine` | COVID-19 vaccine |
-| `influenza-vaccine` | Influenza vaccine |
-| `hepb-vaccine` | Hepatitis B vaccine |
+| `polio-vaccine` | Polio vaccine |
+| `hiv-treatment` | HIV/AIDS treatment |
+| `tb-treatment` | Tuberculosis treatment |
+| `malaria-treatment` | Malaria treatment |
 
 The name is needed for the `wrong_product` message.
 
@@ -290,7 +291,7 @@ Box scans (`ship`, `receive`) and `administer` share these rules:
 ### 6.1 `POST auth/login` (no auth)
 
 Request `{ "email": "nurse@demo.test", "password": "demo1234" }`. Trim and lowercase the email.
-→ `200 { "token": "…", "user": { "id", "name", "email", "role" } }`
+→ `200 { "token": "…", "user": { "id", "name", "email", "role", "clinic" } }`. `clinic` is `{ "name", "city", "country" }` (city and country may be null), or null for a user without one; the app shows it in its header.
 Bad email or password → `401 invalid_credentials` ("Email or password is incorrect.").
 
 ### 6.2 `GET shipments/inventory`
@@ -354,7 +355,7 @@ Request `{ "clientRequestId": "UUID", "firstName": "Lina", "lastName": "Adams", 
 Request
 ```json
 { "clientEventId": "…", "clientAt": "…", "vialUid": "04aa0000000301",
-  "patientId": "pat_demo1", "serviceCode": "covid19-vaccine", "gps": null }
+  "patientId": "pat_demo1", "serviceCode": "hiv-treatment", "gps": null }
 ```
 → `200 { "vial": Vial, "administration": Administration, "event": ScanEvent, "replayed": false }`
 
@@ -463,13 +464,13 @@ Must be idempotent: upsert by `_id`, and create the indexes. Add a `--reset` fla
   | box_a | Box A | 04a1b2c3d4e501 | in_transit | Lagos | Abuja | now − 3 h |
   | box_b | Box B | 04a1b2c3d4e502 | in_transit | Lagos | Kaduna | now − 1 h |
   | box_c | Box C | 04a1b2c3d4e503 | received | Lagos | Kano | now − 2 h |
-  | box_d | Box D (flu) | 04a1b2c3d4e504 | received | Accra | Kano | now − 5 h |
+  | box_d | Box D (polio) | 04a1b2c3d4e504 | received | Accra | Kano | now − 5 h |
   | box_e | Box E | 04a1b2c3d4e505 | ordered | Lagos | Lagos | now − 48 h |
 
 - **Vials:**
   - **Numbering:** box group g = 1–5 (A–E). Vial n of a group gets id `vial_<letter><n>` and tagUid `04aa00000` + g as 3 digits + n as 2 digits. Box A's vial 1 is `vial_a1`, tag `04aa0000000101`.
   - **Lot and expiry:** lot is `LOT-DEMO-00<g>`. Expiry is `2027-06-30`, **except** `04aa0000000204`, which is `2026-01-31` (expired).
-  - **Product and status:** product is `covid19-vaccine`, except box D, which is `influenza-vaccine`. Each vial's status matches its box.
+  - **Product and status:** product is `hiv-treatment`, except box D, which is `polio-vaccine`. Each vial's status matches its box.
 
   | Box | Vials | Tags |
   |---|---|---|
@@ -509,10 +510,10 @@ Run against `vercel dev` or a preview deployment. `T` is the token from login. U
 
    | Request | Expected |
    |---|---|
-   | `…0301`, `pat_demo1`, COVID-19 | ok; patient detail shows 1 administration |
+   | `…0301`, `pat_demo1`, HIV/AIDS treatment | ok; patient detail shows 1 administration |
    | `…0301` again | `already_administered` |
-   | `…0401` with COVID-19 | `wrong_product` |
-   | `…0401` with influenza | ok |
+   | `…0401` with HIV/AIDS treatment | `wrong_product` |
+   | `…0401` with polio | ok |
    | `…0201` before box B is received | `vial_not_received` |
    | (receive box B, then summary) | `vialsAvailable` rises by 3, not 4: the expired vial is excluded |
    | `…0204` after box B is received | `expired` |
@@ -526,7 +527,7 @@ Run against `vercel dev` or a preview deployment. `T` is the token from login. U
     - ship Box E;
     - receive it;
     - add a patient;
-    - administer a COVID-19 vial;
+    - administer an HIV/AIDS treatment vial;
     - scan the same vial again (refused).
 
 ## 11. Out of scope here

@@ -111,3 +111,43 @@ struct BrandHeader: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Band across the top of every signed-in screen: G70 logo and the clinic the person works at.
+/// Hidden for a user without a clinic.
+struct ClinicHeader: View {
+    let clinic: Clinic
+
+    var body: some View {
+        HStack(spacing: Theme.Space.m) {
+            Image("G70Logo")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 32)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(clinic.name)
+                    .font(Theme.Typeface.heading(.headline))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                if let location = clinic.location {
+                    Label(location, systemImage: "mappin.and.ellipse")
+                        .font(.caption)
+                        .opacity(0.85)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(Theme.Palette.onBrand)
+        .padding(.horizontal, Theme.Space.l)
+        .padding(.vertical, Theme.Space.s)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Starts below the status bar: the system status bar text would not contrast with the band in either mode.
+        .background(Theme.Palette.primary, ignoresSafeAreaEdges: [])
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Theme.Palette.secondary).frame(height: 2).accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("clinicHeader")
+    }
+}

@@ -59,7 +59,7 @@ struct AdministerRequest: Codable, Sendable, Equatable {
     let clientAt: Date
     let vialUid: String
     let patientId: String
-    /// The vaccine selected; must match the scanned vial's productCode.
+    /// The aid selected; must match the scanned vial's productCode.
     let serviceCode: String
     let gps: GPSPoint?
 }
@@ -191,7 +191,7 @@ enum RejectionCode: String, Sendable, CaseIterable {
         case .alreadyAdministered: "Vial already administered"
         case .vialVoid: "Vial is void"
         case .expired: "Vial expired"
-        case .wrongProduct: "Wrong vaccine"
+        case .wrongProduct: "Wrong product"
         case .unknownPatient: "Patient not found"
         case .unknownBox: "Shipment not found"
         case .tagInUse: "Sticker already in use"
@@ -205,17 +205,20 @@ struct Vaccine: Sendable, Hashable, Identifiable {
     var id: String { code }
 }
 
-/// Vaccines that can be selected. The server validates `serviceCode` against the same list and
-/// requires it to match the vial's `productCode`. Dose options are deliberately absent (see open questions).
+/// The aid that can be selected: one vaccine (polio) and three treatments. The server validates
+/// `serviceCode` against the same list (api/_lib/lifechain/model.js CATALOG) and requires it to match the
+/// vial's `productCode`. Dose options are deliberately absent (see open questions).
 enum VaccineCatalog {
-    static let covid19 = "covid19-vaccine"
-    static let influenza = "influenza-vaccine"
-    static let hepatitisB = "hepb-vaccine"
+    static let polio = "polio-vaccine"
+    static let hivTreatment = "hiv-treatment"
+    static let tbTreatment = "tb-treatment"
+    static let malariaTreatment = "malaria-treatment"
 
     static let all: [Vaccine] = [
-        Vaccine(code: covid19, name: "COVID-19 vaccine"),
-        Vaccine(code: influenza, name: "Influenza vaccine"),
-        Vaccine(code: hepatitisB, name: "Hepatitis B vaccine"),
+        Vaccine(code: polio, name: "Polio vaccine"),
+        Vaccine(code: hivTreatment, name: "HIV/AIDS treatment"),
+        Vaccine(code: tbTreatment, name: "Tuberculosis treatment"),
+        Vaccine(code: malariaTreatment, name: "Malaria treatment"),
     ]
 
     static func name(for code: String) -> String {

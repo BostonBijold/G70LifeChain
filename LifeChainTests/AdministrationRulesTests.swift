@@ -40,10 +40,10 @@ final class AdministrationRulesTests: MockServerTestCase {
 
     func testPatientDetailShowsHistoryNewestFirst() async throws {
         _ = try await administer(vialC1)
-        _ = try await administer(fluVial1, vaccine: VaccineCatalog.influenza)
+        _ = try await administer(polioVial1, vaccine: VaccineCatalog.polio)
         let d = try await api.patientDetail(id: patientAda, token: token)
         XCTAssertEqual(d.patient.administrationCount, 2)
-        XCTAssertEqual(Set(d.administrations.map(\.serviceCode)), [VaccineCatalog.covid19, VaccineCatalog.influenza])
+        XCTAssertEqual(Set(d.administrations.map(\.serviceCode)), [VaccineCatalog.hivTreatment, VaccineCatalog.polio])
         let other = try await api.patientDetail(id: "pat_demo2", token: token)
         XCTAssertTrue(other.administrations.isEmpty)
     }
@@ -59,14 +59,14 @@ final class AdministrationRulesTests: MockServerTestCase {
         XCTAssertEqual(r.vial.status, .administered)
         XCTAssertEqual(r.vial.administrationId, r.administration.id)
         XCTAssertEqual(r.administration.patientId, "pat_demo2")
-        XCTAssertEqual(r.administration.serviceCode, VaccineCatalog.covid19)
+        XCTAssertEqual(r.administration.serviceCode, VaccineCatalog.hivTreatment)
         XCTAssertEqual(r.event.type, .vialAdministered)
     }
 
     func testSelectedVaccineMustMatchVial() async throws {
-        await assertRejected(.wrongProduct) { try await self.administer(self.fluVial1, vaccine: VaccineCatalog.covid19) }
-        let r = try await administer(fluVial1, vaccine: VaccineCatalog.influenza)
-        XCTAssertEqual(r.administration.serviceCode, VaccineCatalog.influenza)
+        await assertRejected(.wrongProduct) { try await self.administer(self.polioVial1, vaccine: VaccineCatalog.hivTreatment) }
+        let r = try await administer(polioVial1, vaccine: VaccineCatalog.polio)
+        XCTAssertEqual(r.administration.serviceCode, VaccineCatalog.polio)
         let events = try await api.recentEvents(limit: 5, token: token).events
         XCTAssertTrue(events.contains { $0.reason == RejectionCode.wrongProduct.rawValue })
     }
@@ -117,7 +117,7 @@ final class AdministrationRulesTests: MockServerTestCase {
     // MARK: Summary
 
     func testSummaryCountsOnlyReceivedUnexpiredVials() async throws {
-        // Seed: Box C (3 COVID) and Box D (3 flu) received. Box B: 4 COVID in transit, one expired.
+        // Seed: Box C (3 HIV/AIDS treatment) and Box D (3 polio) received. Box B: 4 HIV/AIDS treatment in transit, one expired.
         var s = try await api.administrationSummary(token: token)
         XCTAssertEqual(s.vialsAvailable, 6)
         XCTAssertTrue(s.recent.isEmpty)
